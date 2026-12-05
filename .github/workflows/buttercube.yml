@@ -1,0 +1,335 @@
+name: Sync and publish ButterCube
+
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+    inputs:
+      bootstrap:
+        description: Build artifacts for the first manual Play Console upload
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: buttercube-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: buttercube-release
+    env:
+      APP_ID: io.github.akash07k.buttercube
+      ADDON_RELEASE: buttercube-addon
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out release configuration
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fast-forward upstream branch
+        id: sync
+        env:
+          SYNC_TOKEN: ${{ secrets.BUTTERCUBE_SYNC_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$SYNC_TOKEN" ]; then
+            echo "Missing BUTTERCUBE_SYNC_TOKEN." >&2
+            exit 1
+          fi
+          git fetch --no-tags https://github.com/aaron-gh/SandFly.git \
+            +refs/heads/master:refs/remotes/sandfly/master
+          sha=$(git rev-parse refs/remotes/sandfly/master)
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$SYNC_TOKEN" | base64 -w0)"
+          git push origin "$sha:refs/heads/upstream"
+          unset GIT_CONFIG_VALUE_0 SYNC_TOKEN
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Merge upstream into main
+        id: main
+        env:
+          SYNC_TOKEN: ${{ secrets.BUTTERCUBE_SYNC_TOKEN }}
+          UPSTREAM_SHA: ${{ steps.sync.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$SYNC_TOKEN" ]; then
+            echo "Missing BUTTERCUBE_SYNC_TOKEN." >&2
+            exit 1
+          fi
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$SYNC_TOKEN" | base64 -w0)"
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse refs/remotes/origin/main)" ]; then
+            echo "main changed after this run started; retry with the latest main." >&2
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-edit "$UPSTREAM_SHA"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/main"
+          unset GIT_CONFIG_VALUE_0 SYNC_TOKEN
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Check build overrides
+        run: python3 -m unittest discover -s tools/buttercube -p 'test_*.py' -v
+
+      - name: Check last completed release
+        id: release
+        env:
+          UPSTREAM_SHA: ${{ steps.sync.outputs.sha }}
+          BOOTSTRAP: ${{ inputs.bootstrap }}
+          MAIN_SHA: ${{ steps.main.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$MAIN_SHA"
+          response="$RUNNER_TEMP/addon-release.json"
+          status=$(curl --silent --show-error --location \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            -o "$response" -w '%{http_code}' \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/tags/$ADDON_RELEASE")
+          case "$status" in
+            200)
+              echo "exists=true" >> "$GITHUB_OUTPUT"
+              result=$(python3 tools/buttercube/release.py complete "$response" "$UPSTREAM_SHA" "$MAIN_SHA")
+              if [ "$result" = "complete=true" ]; then
+                if [ "$BOOTSTRAP" != "true" ]; then
+                  echo "needed=false" >> "$GITHUB_OUTPUT"
+                  exit 0
+                fi
+              fi
+              ;;
+            404) echo "exists=false" >> "$GITHUB_OUTPUT" ;;
+            *) cat "$response" >&2; echo "GitHub release lookup failed: HTTP $status" >&2; exit 1 ;;
+          esac
+          echo "needed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Authenticate to check Play versions
+        id: version_auth
+        if: steps.release.outputs.needed == 'true' && inputs.bootstrap != true
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          credentials_json: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Reserve version
+        if: steps.release.outputs.needed == 'true'
+        id: version
+        env:
+          ACCESS_TOKEN: ${{ steps.version_auth.outputs.access_token }}
+          BOOTSTRAP: ${{ inputs.bootstrap }}
+          RELEASE_EXISTS: ${{ steps.release.outputs.exists }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundles=-
+          apks=-
+          if [ "$BOOTSTRAP" != true ]; then
+            api="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$APP_ID/edits"
+            edit=$(curl --fail-with-body --silent --show-error -X POST \
+              -H "Authorization: Bearer $ACCESS_TOKEN" -H 'Content-Type: application/json' \
+              --data '{}' "$api" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+            trap 'curl --fail-with-body --silent --show-error -X DELETE -H "Authorization: Bearer $ACCESS_TOKEN" "$api/$edit" >/dev/null' EXIT
+            bundles="$RUNNER_TEMP/play-bundles.json"
+            apks="$RUNNER_TEMP/play-apks.json"
+            curl --fail-with-body --silent --show-error \
+              -H "Authorization: Bearer $ACCESS_TOKEN" "$api/$edit/bundles" > "$bundles"
+            curl --fail-with-body --silent --show-error \
+              -H "Authorization: Bearer $ACCESS_TOKEN" "$api/$edit/apks" > "$apks"
+          fi
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            > "$RUNNER_TEMP/releases.json"
+          python3 tools/buttercube/release.py version "$RUNNER_TEMP/releases.json" \
+            "$RUNNER_TEMP/addon-release.json" "$RELEASE_EXISTS" "$bundles" "$apks" \
+            > "$RUNNER_TEMP/version.txt"
+          source "$RUNNER_TEMP/version.txt"
+          if [ -n "$counter_id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$counter_id" \
+              -f body="version: $code" >/dev/null
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
+              -f tag_name=buttercube-version-counter -f name="ButterCube version counter" \
+              -F draft=true -f body="version: $code" >/dev/null
+          fi
+          printf 'build=%s\ncode=%s\n' "$build" "$code" >> "$GITHUB_OUTPUT"
+
+      - name: Apply build-only branding
+        if: steps.release.outputs.needed == 'true'
+        run: python3 tools/buttercube/prepare.py .
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        if: steps.release.outputs.needed == 'true'
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@7ca78c16c887dc6c5f36fd6d0cb0f5c23d940e69 # v6
+        if: steps.release.outputs.needed == 'true'
+
+      - name: Install signing keys
+        if: steps.release.outputs.needed == 'true'
+        env:
+          APP_KEYSTORE: ${{ secrets.BUTTERCUBE_APP_KEYSTORE_BASE64 }}
+          UPLOAD_KEYSTORE: ${{ secrets.BUTTERCUBE_UPLOAD_KEYSTORE_BASE64 }}
+          APP_STORE_PASSWORD: ${{ secrets.BUTTERCUBE_APP_STORE_PASSWORD }}
+          APP_KEY_PASSWORD: ${{ secrets.BUTTERCUBE_APP_KEY_PASSWORD }}
+          APP_KEY_ALIAS: ${{ secrets.BUTTERCUBE_APP_KEY_ALIAS }}
+          UPLOAD_STORE_PASSWORD: ${{ secrets.BUTTERCUBE_UPLOAD_STORE_PASSWORD }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.BUTTERCUBE_UPLOAD_KEY_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.BUTTERCUBE_UPLOAD_KEY_ALIAS }}
+          EXPECTED_CERT: ${{ vars.BUTTERCUBE_APP_CERT_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in APP_KEYSTORE UPLOAD_KEYSTORE APP_STORE_PASSWORD APP_KEY_PASSWORD APP_KEY_ALIAS \
+            UPLOAD_STORE_PASSWORD UPLOAD_KEY_PASSWORD UPLOAD_KEY_ALIAS EXPECTED_CERT; do
+            if [ -z "${!name}" ]; then
+              echo "Missing required signing configuration: $name" >&2
+              exit 1
+            fi
+          done
+          umask 077
+          printf '%s' "$APP_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/app-signing.jks"
+          printf '%s' "$UPLOAD_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+
+      - name: Build Play bundle and add-on
+        if: steps.release.outputs.needed == 'true'
+        env:
+          SANDFLY_KEYSTORE: ${{ runner.temp }}/app-signing.jks
+          SANDFLY_KEY_PASSWORD: ${{ secrets.BUTTERCUBE_APP_STORE_PASSWORD }}
+          BUTTERCUBE_APP_KEY_ALIAS: ${{ secrets.BUTTERCUBE_APP_KEY_ALIAS }}
+          BUTTERCUBE_APP_KEY_PASSWORD: ${{ secrets.BUTTERCUBE_APP_KEY_PASSWORD }}
+          BUTTERCUBE_UPLOAD_KEYSTORE: ${{ runner.temp }}/upload.jks
+          BUTTERCUBE_UPLOAD_STORE_PASSWORD: ${{ secrets.BUTTERCUBE_UPLOAD_STORE_PASSWORD }}
+          BUTTERCUBE_UPLOAD_KEY_ALIAS: ${{ secrets.BUTTERCUBE_UPLOAD_KEY_ALIAS }}
+          BUTTERCUBE_UPLOAD_KEY_PASSWORD: ${{ secrets.BUTTERCUBE_UPLOAD_KEY_PASSWORD }}
+          BUTTERCUBE_BUILD_NUMBER: ${{ steps.version.outputs.build }}
+        run: |
+          ./gradlew :bundlePhonePlayDebug :assemblePhonePlayDebug :addon:assembleDebug --console=plain
+
+      - name: Verify and collect artifacts
+        if: steps.release.outputs.needed == 'true'
+        id: artifacts
+        env:
+          EXPECTED_CERT: ${{ vars.BUTTERCUBE_APP_CERT_SHA256 }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t bundles < <(find build/outputs/bundle/phonePlayDebug -name '*.aab' -type f)
+          mapfile -t apks < <(find addon/build/outputs/apk/debug -name '*.apk' -type f)
+          mapfile -t app_apks < <(find build/outputs/apk/phonePlay/debug -name '*.apk' -type f)
+          if [ "${#bundles[@]}" -ne 1 ] || [ "${#apks[@]}" -ne 1 ] || [ "${#app_apks[@]}" -ne 1 ]; then
+            echo "Expected exactly one Play bundle, Play APK, and add-on APK." >&2
+            exit 1
+          fi
+          build_tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          "$build_tools/apksigner" verify --verbose "${apks[0]}"
+          cert=$("$build_tools/apksigner" verify --print-certs "${apks[0]}" |
+            sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 | tr '[:upper:]' '[:lower:]')
+          expected=$(printf '%s' "$EXPECTED_CERT" | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')
+          if [ ${#expected} -ne 64 ] || [ "$cert" != "$expected" ]; then
+            echo "The add-on certificate does not match BUTTERCUBE_APP_CERT_SHA256." >&2
+            exit 1
+          fi
+          badging=$("$build_tools/aapt" dump badging "${apks[0]}")
+          grep -F "package: name='$APP_ID.addon' versionCode='$VERSION_CODE'" <<< "$badging"
+          app_badging=$("$build_tools/aapt" dump badging "${app_apks[0]}")
+          grep -F "package: name='$APP_ID' versionCode='$VERSION_CODE'" <<< "$app_badging"
+          grep -F "application-label:'ButterCube'" <<< "$app_badging"
+          jarsigner -verify "${bundles[0]}" | grep -F "jar verified."
+          cp "${apks[0]}" "$RUNNER_TEMP/buttercube-addon-$VERSION_CODE.apk"
+          echo "bundle=${bundles[0]}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.release.outputs.needed == 'true'
+        with:
+          name: buttercube-${{ steps.version.outputs.code }}
+          path: |
+            ${{ steps.artifacts.outputs.bundle }}
+            ${{ runner.temp }}/buttercube-addon-${{ steps.version.outputs.code }}.apk
+          if-no-files-found: error
+
+      - name: Authenticate to Google Play
+        id: auth
+        if: steps.release.outputs.needed == 'true' && inputs.bootstrap != true
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          credentials_json: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Check Play track for a completed upload
+        id: play
+        if: steps.release.outputs.needed == 'true' && inputs.bootstrap != true
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$APP_ID/edits"
+          edit=$(curl --fail-with-body --silent --show-error -X POST \
+            -H "Authorization: Bearer $ACCESS_TOKEN" -H 'Content-Type: application/json' \
+            --data '{}' "$api" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+          trap 'curl --fail-with-body --silent --show-error -X DELETE -H "Authorization: Bearer $ACCESS_TOKEN" "$api/$edit" >/dev/null' EXIT
+          curl --fail-with-body --silent --show-error \
+            -H "Authorization: Bearer $ACCESS_TOKEN" "$api/$edit/tracks/internal" \
+            > "$RUNNER_TEMP/play-track.json"
+          python3 tools/buttercube/play_track.py "$RUNNER_TEMP/play-track.json" "$VERSION_CODE" >> "$GITHUB_OUTPUT"
+
+      - name: Upload to internal testing
+        if: steps.play.outputs.upload == 'true'
+        uses: r0adkll/upload-google-play@935ef9c68bb393a8e6116b1575626a7f5be3a7fb # v1.1.3
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: io.github.akash07k.buttercube
+          releaseFiles: ${{ steps.artifacts.outputs.bundle }}
+          track: internal
+          status: completed
+
+      - name: Publish add-on
+        if: steps.release.outputs.needed == 'true' && inputs.bootstrap != true
+        env:
+          RELEASE_EXISTS: ${{ steps.release.outputs.exists }}
+          UPSTREAM_SHA: ${{ steps.sync.outputs.sha }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+          MAIN_SHA: ${{ steps.main.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'build: %s\nupstream: %s\nmain: %s\n' \
+            "$BUILD_NUMBER" "$UPSTREAM_SHA" "$MAIN_SHA" > "$RUNNER_TEMP/notes.txt"
+          if [ "$RELEASE_EXISTS" = true ]; then
+            gh release upload "$ADDON_RELEASE" "$RUNNER_TEMP/buttercube-addon-$VERSION_CODE.apk"
+            python3 tools/buttercube/release.py obsolete "$RUNNER_TEMP/addon-release.json" \
+              "$VERSION_CODE" > "$RUNNER_TEMP/obsolete-assets.txt"
+            while IFS= read -r asset; do
+              if [ -n "$asset" ]; then
+                gh release delete-asset "$ADDON_RELEASE" "$asset" --yes
+              fi
+            done < "$RUNNER_TEMP/obsolete-assets.txt"
+            gh release edit "$ADDON_RELEASE" --title "ButterCube add-on" \
+              --notes-file "$RUNNER_TEMP/notes.txt" --draft=false
+          else
+            gh release create "$ADDON_RELEASE" "$RUNNER_TEMP/buttercube-addon-$VERSION_CODE.apk" \
+              --target "$MAIN_SHA" --title "ButterCube add-on" --notes-file "$RUNNER_TEMP/notes.txt" --latest=false
+          fi
