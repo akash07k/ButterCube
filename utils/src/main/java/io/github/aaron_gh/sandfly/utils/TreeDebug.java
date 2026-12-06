@@ -282,6 +282,20 @@ public class TreeDebug {
     if (hasCustomAction) {
       sb.append(customActionSb);
     }
+    if (!actions.isEmpty()) {
+      sb.append(":actions[");
+      for (int i = 0; i < actions.size(); i++) {
+        if (i > 0) {
+          sb.append(", ");
+        }
+        AccessibilityActionCompat action = actions.get(i);
+        sb.append(action.getId());
+        if (action.getLabel() != null) {
+          sb.append("=").append(action.getLabel());
+        }
+      }
+      sb.append("]");
+    }
 
     if (node.isFocusable()) {
       sb.append(":focusable");
@@ -387,6 +401,9 @@ public class TreeDebug {
       sb.append(":resourceId=");
       sb.append(AccessibilityNodeInfoUtils.getViewIdText(node));
     }
+    if (node.getViewIdResourceName() != null) {
+      sb.append(":viewId=").append(node.getViewIdResourceName());
+    }
 
     return sb.toString();
   }
@@ -402,21 +419,35 @@ public class TreeDebug {
       AccessibilityNodeInfoCompat root =
           AccessibilityNodeInfoUtils.toCompat(AccessibilityWindowInfoUtils.getRoot(window));
       if (root != null) {
-        OrderedTraversalStrategy orderTraversalStrategy = new OrderedTraversalStrategy(root);
-        List<AccessibilityNodeInfoCompat> nodes = orderTraversalStrategy.dumpTree();
-        for (AccessibilityNodeInfoCompat node : nodes) {
-          if (nodeCollector != null) {
-            if (AccessibilityNodeInfoUtils.shouldFocusNode(node)) {
-              nodeCollector.add(node);
-            }
-          }
-          logger.log(
-              " (%d)%s%s",
-              node.hashCode(),
-              TreeDebug.nodeDebugDescription(node),
-              getCustomizedTraversalNodeString(node));
-        }
+        logOrderedTraversalTree(root, logger, nodeCollector, false);
       }
+    }
+  }
+
+  /** Logs traversal order for one root. */
+  public static void logOrderedTraversalTree(
+      AccessibilityNodeInfoCompat root,
+      Logger logger,
+      @Nullable List<AccessibilityNodeInfoCompat> nodeCollector,
+      boolean includeWebContent) {
+    OrderedTraversalStrategy strategy = new OrderedTraversalStrategy(root, includeWebContent, false);
+    boolean warnedAboutWebOrder = false;
+    for (AccessibilityNodeInfoCompat node : strategy.dumpTree()) {
+      if (includeWebContent && !warnedAboutWebOrder && WebInterfaceUtils.supportsWebActions(node)) {
+        logger.log("Web content order is estimated; the app controls web navigation.");
+        warnedAboutWebOrder = true;
+      }
+      if (nodeCollector != null && AccessibilityNodeInfoUtils.shouldFocusNode(node)) {
+        nodeCollector.add(node);
+      }
+      logger.log(
+          " (%d)%s%s",
+          node.hashCode(),
+          TreeDebug.nodeDebugDescription(node),
+          getCustomizedTraversalNodeString(node));
+    }
+    if (strategy.missesChildren()) {
+      logger.log("Traversal order is incomplete: some children could not be read.");
     }
   }
 
