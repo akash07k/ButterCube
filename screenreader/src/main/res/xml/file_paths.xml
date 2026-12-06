@@ -5,4 +5,5 @@
     <cache-path name="shared_images" path="shared_images/" />
     <!-- Script files for Share on a script's page. -->
     <cache-path name="shared_scripts" path="shared_scripts/" />
+    <cache-path name="screen_tree" path="screen_tree/" />
 </paths>

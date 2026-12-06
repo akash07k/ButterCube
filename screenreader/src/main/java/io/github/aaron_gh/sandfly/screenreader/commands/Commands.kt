@@ -21,6 +21,7 @@ import android.os.Build
 import androidx.annotation.StringRes
 import io.github.aaron_gh.sandfly.screenreader.braillecommands.BrailleCommands
 import io.github.aaron_gh.sandfly.screenreader.R
+import io.github.aaron_gh.sandfly.screenreader.ScreenTreeDebug
 import io.github.aaron_gh.sandfly.screenreader.actor.GestureReporter
 import io.github.aaron_gh.sandfly.screenreader.actor.ImageCaptioner
 import io.github.aaron_gh.sandfly.screenreader.actor.gemini.GeminiConfiguration
@@ -1450,6 +1451,11 @@ object Commands {
         gesture(R.string.shortcut_value_inspect_item, R.string.shortcut_inspect_item)
         gesture(R.string.shortcut_value_copy_item_details, R.string.shortcut_copy_item_details)
         gesture(R.string.shortcut_value_copy_screen_tree, R.string.shortcut_copy_screen_tree)
+        gesture(
+          R.string.shortcut_value_copy_debug_screen_tree,
+          R.string.shortcut_copy_debug_screen_tree,
+          available = ScreenTreeDebug.enabled(context),
+        )
         gesture(
           R.string.shortcut_value_print_node_tree,
           R.string.shortcut_print_node_tree,

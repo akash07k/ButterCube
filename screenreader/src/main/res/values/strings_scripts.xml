@@ -244,6 +244,13 @@
     <string name="script_inspect_no_item">No item has focus</string>
     <!-- Gesture action and menu item that copies the items on screen as JSON, for writing scripts. [CHAR LIMIT=40] -->
     <string name="shortcut_copy_screen_tree">Copy screen tree</string>
+    <string name="shortcut_copy_debug_screen_tree">Copy detailed screen tree</string>
+    <string name="screen_tree_debug_disabled">Enable node tree debugging first</string>
+    <string name="screen_tree_copied">Screen tree copied</string>
+    <string name="screen_tree_copied_file">Screen tree copied as a temporary file</string>
+    <string name="screen_tree_copy_failed">Could not copy screen tree: %1$s</string>
+    <string name="screen_tree_clipboard_unavailable">Clipboard unavailable</string>
+    <string name="screen_tree_dump_failed">Could not read screen tree: %1$s</string>
     <!-- Spoken after the items on screen are copied. [CHAR LIMIT=NONE] -->
     <string name="script_tree_copied">Copied <xliff:g id="count">%1$d</xliff:g> items</string>
     <!-- Spoken when there is no window to copy. [CHAR LIMIT=NONE] -->

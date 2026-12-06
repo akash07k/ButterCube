@@ -2922,6 +2922,8 @@ public class GestureShortcutMapping implements GestureShortcutProvider {
     INSPECT_ITEM(R.string.shortcut_value_inspect_item, R.string.shortcut_inspect_item),
     COPY_ITEM_DETAILS(R.string.shortcut_value_copy_item_details, R.string.shortcut_copy_item_details),
     COPY_SCREEN_TREE(R.string.shortcut_value_copy_screen_tree, R.string.shortcut_copy_screen_tree),
+    COPY_DEBUG_SCREEN_TREE(
+        R.string.shortcut_value_copy_debug_screen_tree, R.string.shortcut_copy_debug_screen_tree),
     TOGGLE_SCRIPTS(R.string.shortcut_value_toggle_scripts, R.string.shortcut_toggle_scripts),
     ANNOUNCE_PHONETIC_PRONUNCIATION(
         R.string.shortcut_value_announce_phonetic_pronunciation,
