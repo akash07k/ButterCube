@@ -128,7 +128,7 @@ public class DeveloperPrefFragment extends SandFlyBaseFragment {
               .setNegativeButton(android.R.string.cancel, null)
               .setOnCancelListener(null)
               .setTitle(R.string.dialog_title_enable_tree_debug)
-              .setMessage(R.string.dialog_message_enable_tree_debug)
+              .setMessage(R.string.dialog_message_enable_tree_debug_sensitive)
               .setPositiveButton(
                   android.R.string.ok,
                   (DialogInterface dialog, int which) -> {

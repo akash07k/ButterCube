@@ -9,4 +9,5 @@
     <cache-path name="shared_logs" path="shared_logs/" />
     <!-- A downloaded update, for the system package installer when an install session fails. -->
     <files-path name="update" path="update/" />
+    <cache-path name="screen_tree" path="screen_tree/" />
 </paths>
