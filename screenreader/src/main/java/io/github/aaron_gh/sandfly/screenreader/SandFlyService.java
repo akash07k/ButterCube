@@ -79,6 +79,7 @@ import android.os.Build.VERSION;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.ParcelFileDescriptor;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
@@ -441,6 +442,7 @@ import io.github.aaron_gh.sandfly.libraries.utils.servicecompat.AccessibilitySer
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import java.io.FileDescriptor;
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.lang.Thread.UncaughtExceptionHandler;
 import java.util.ArrayList;
@@ -6982,6 +6984,33 @@ public class SandFlyService extends AccessibilityServiceCompat
             dumpLogger.log("");
             return Unit.INSTANCE;
           });
+  final DumpComponent componentScreenTree =
+      new DumpComponent(
+          "screen_tree",
+          "dump the active window's accessibility tree when node tree debugging is enabled",
+          getConditionGivenArgs(),
+          dumpLogger -> {
+            dumpLogger.log("%s", ScreenTreeDebug.run(this, ScreenTreeDebug.Action.DUMP));
+            return Unit.INSTANCE;
+          });
+  final DumpComponent componentCopyDebugScreenTree =
+      new DumpComponent(
+          "copy_debug_screen_tree",
+          "copy the detailed active window tree when node tree debugging is enabled",
+          getConditionGivenArgs(),
+          dumpLogger -> {
+            dumpLogger.log("%s", ScreenTreeDebug.run(this, ScreenTreeDebug.Action.COPY_DEBUG));
+            return Unit.INSTANCE;
+          });
+  final DumpComponent componentCopyScreenTree =
+      new DumpComponent(
+          "copy_screen_tree",
+          "copy the script-oriented screen tree when node tree debugging is enabled",
+          getConditionGivenArgs(),
+          dumpLogger -> {
+            dumpLogger.log("%s", ScreenTreeDebug.run(this, ScreenTreeDebug.Action.COPY_SCREEN));
+            return Unit.INSTANCE;
+          });
   final DumpComponent componentBasicInfo =
       new DumpComponent(
           "basic_info",
@@ -7086,12 +7115,15 @@ public class SandFlyService extends AccessibilityServiceCompat
             Stream.of(
                     componentBasicInfo,
                     componentCompositorState,
+                    componentCopyDebugScreenTree,
+                    componentCopyScreenTree,
                     componentDevInfo,
                     componentGestureMapping,
                     componentHelp,
                     componentNodeHierarchy,
                     componentPerfMetrics,
                     componentPerfMetricsClear,
+                    componentScreenTree,
                     componentSpeechController,
                     componentSpeechCache)
                 .collect(toCollection(() -> outDumpComponentList)));
@@ -7110,7 +7142,26 @@ public class SandFlyService extends AccessibilityServiceCompat
     Set<String> argsSet = new HashSet<>(Arrays.asList(args));
     Logger dumpLogger = (format, formatArgs) -> writer.println(String.format(format, formatArgs));
 
-    SandFlyServiceDumpHelper.dump(dumpLogger, argsSet, dumpComponents);
+    List<DumpComponent> screenTreeComponents =
+        ImmutableList.of(componentScreenTree, componentCopyDebugScreenTree, componentCopyScreenTree);
+    Set<String> screenTreeArgs = new HashSet<>();
+    for (DumpComponent component : screenTreeComponents) {
+      if (argsSet.remove(component.getCommand())) {
+        screenTreeArgs.add(component.getCommand());
+      }
+    }
+    if (screenTreeArgs.isEmpty() || !argsSet.isEmpty()) {
+      SandFlyServiceDumpHelper.dump(dumpLogger, argsSet, dumpComponents);
+    }
+    if (!screenTreeArgs.isEmpty()) {
+      writer.flush();
+      try {
+        ScreenTreeDebug.dumpAsync(
+            ParcelFileDescriptor.dup(fd), screenTreeArgs, screenTreeComponents);
+      } catch (IOException error) {
+        writer.println("Cannot start screen tree dump: " + error.getMessage());
+      }
+    }
   }
 
   private void dumpGestureMapping(Logger dumpLogger) {

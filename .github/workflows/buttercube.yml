@@ -176,6 +176,7 @@ jobs:
           BUTTERCUBE_UPLOAD_KEY_PASSWORD: ${{ secrets.BUTTERCUBE_UPLOAD_KEY_PASSWORD }}
           BUTTERCUBE_BUILD_NUMBER: ${{ steps.version.outputs.build }}
         run: |
+          ./gradlew :screenreader:testPhonePlayDebugUnitTest --tests io.github.aaron_gh.sandfly.screenreader.ScreenTreeDebugTest --console=plain
           ./gradlew :bundlePhonePlayDebug :assemblePhonePlayDebug :addon:assembleDebug --console=plain
 
       - name: Verify and collect artifacts

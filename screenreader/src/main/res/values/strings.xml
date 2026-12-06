@@ -5431,7 +5431,7 @@
     <!-- Title for the dialog shown when a user attempts to enable node tree debugging.  -->
     <string name="dialog_title_enable_tree_debug">Enable Node Tree Debugging?</string>
     <!-- Message for the dialog shown when a user attempts to enable node tree debugging. -->
-    <string name="dialog_message_enable_tree_debug">Are you sure you want to turn on node tree debugging?\n\nNode tree debugging exposes the content of your screen to your device\'s logs, which may be read by other applications.</string>
+    <string name="dialog_message_enable_tree_debug">Are you sure you want to turn on node tree debugging?\n\nNode tree debugging can expose screen content through device logs, ADB, and the clipboard. Other applications may be able to read the logs or clipboard.</string>
 
     <!-- Title for the dialog shown when a user has enabled node tree debugging and may want to immediately assign a gesture to it. [CHAR LIMIT=NONE]-->
     <string name="dialog_title_enable_tree_debug_gesture">Reassign the triple-tap with 4 fingers gesture?</string>
