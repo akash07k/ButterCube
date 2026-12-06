@@ -84,6 +84,30 @@ Use the same command with the upload keystore path and `BUTTERCUBE_UPLOAD_KEYSTO
 the upload key. Run `keytool -list -v -keystore C:\path\to\app-signing.jks` to find the
 app-signing certificate's SHA-256 fingerprint.
 
+## Local Windows build
+
+Put `app-signing.p12` and `upload.p12` in `SigningKeys\`, then run
+`.\build-buttercube.bat` from PowerShell. It needs Git, Python 3.10 or newer, JDK 25, and the Android SDK and
+build tools. Set `JAVA_HOME` and `ANDROID_HOME` if they are not in the usual Android Studio
+locations. The launcher can also find a Python installed with `uv`.
+
+Enter a version code from `100000001` to `2100000000` and the two key aliases when prompted.
+Keystore passwords are entered
+without echo and are passed to the build in its environment, not saved in the checkout. The
+PKCS12 key passwords must match their respective keystore passwords.
+
+The script builds from a temporary copy of tracked and non-ignored untracked files, including
+local edits. It excludes `SigningKeys\` and ignored files such as `local.properties`, build
+outputs, and the private `sandfly-ai` module. It does not change the checkout. The app APK and
+add-on use the app-signing key; the Play bundle uses the upload key. Their signatures and APK
+package IDs are checked before the results are copied to `build\buttercube-local\<version code>\`.
+Existing output directories are not overwritten.
+
+Choose a unique Play version code and make sure it does not collide with a workflow build.
+A locally uploaded version newer than the workflow's next version also blocks that workflow's
+upload until its version exceeds the local one. The script does not check Play or reserve a
+version code.
+
 ## First Play release
 
 The Google Play Developer API cannot create an app. The first bundle must be uploaded through
