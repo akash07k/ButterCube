@@ -124,6 +124,7 @@ import io.github.aaron_gh.sandfly.screenreader.commands.Commands;
 import io.github.aaron_gh.sandfly.screenreader.screengrid.ScreenGrid;
 import io.github.aaron_gh.sandfly.screenreader.commands.RemovedCommands;
 import io.github.aaron_gh.sandfly.screenreader.SandFlyService;
+import io.github.aaron_gh.sandfly.screenreader.ScreenTreeDebug;
 import io.github.aaron_gh.sandfly.screenreader.actor.ContinuousCopy;
 import io.github.aaron_gh.sandfly.screenreader.actor.DocumentEdgeEdit;
 import io.github.aaron_gh.sandfly.screenreader.actor.ImageSharer;
@@ -1925,6 +1926,11 @@ public class GestureController {
       NvdaRemote.toggleConnection();
     } else if (action.equals(service.getString(R.string.shortcut_value_nvda_remote_switch))) {
       NvdaRemote.switchInput();
+    } else if (action.equals(service.getString(R.string.shortcut_value_copy_debug_screen_tree))) {
+      ScreenTreeDebug.copyAsync(
+          service,
+          message ->
+              pipeline.returnFeedback(EVENT_ID_UNTRACKED, Feedback.requestedSpeech(message)));
     } else if (action.equals(service.getString(R.string.shortcut_value_toggle_scripts))) {
       @Nullable Boolean scriptsOn = Scripts.toggleAll();
       int message =
