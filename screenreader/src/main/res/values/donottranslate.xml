@@ -243,6 +243,8 @@
     <string name="pref_typing_confirmation_key" translatable="false">pref_typing_confirmation</string>
     <string name="pref_typing_long_press_duration_key" translatable="false">pref_typing_long_press_duration</string>
     <string name="pref_typing_hold_keys_down_key" translatable="false">pref_typing_hold_keys_down</string>
+    <string name="pref_pin_pad_typing_key" translatable="false">pref_pin_pad_typing</string>
+    <string name="pref_pin_pad_typing_default" translatable="false">0</string>
     <string name="pref_typing_swipes_through_keys_key" translatable="false">pref_typing_swipes_through_keys</string>
     <string name="pref_keypad_letter_keys_key" translatable="false">pref_keypad_letter_keys</string>
     <string name="pref_enter_sends_messages_key" translatable="false">pref_enter_sends_messages</string>
@@ -271,6 +273,8 @@
     <bool name="pref_sandfly_keyboard_suggestions_default">false</bool>
     <string name="pref_sandfly_keyboard_word_language_key" translatable="false">pref_sandfly_keyboard_word_language</string>
     <string name="pref_sandfly_keyboard_word_language_default" translatable="false">system</string>
+    <!-- WordLanguage's codes, as in pref_sandfly_keyboard_languages_values; read by KeyboardLanguages. -->
+    <string name="pref_sandfly_keyboard_languages_key" translatable="false">pref_sandfly_keyboard_languages</string>
     <string name="pref_sandfly_keyboard_suggestion_pause_key" translatable="false">pref_sandfly_keyboard_suggestion_pause</string>
     <string name="pref_sandfly_keyboard_suggestion_pause_default" translatable="false">1000</string>
     <!-- "immediately" must match WordInput.SPEAK_IMMEDIATELY; the others are milliseconds. -->
@@ -391,6 +395,35 @@
         <item>@string/word_language_uk</item>
         <item>@string/word_language_ar</item>
     </string-array>
+    <!-- Keyboard languages: the word list languages, without the system language. -->
+    <string-array name="pref_sandfly_keyboard_languages_values" translatable="false">
+        <item>en_us</item>
+        <item>en_gb</item>
+        <item>de</item>
+        <item>es</item>
+        <item>fr</item>
+        <item>pt_br</item>
+        <item>pt_pt</item>
+        <item>hu</item>
+        <item>tr</item>
+        <item>ru</item>
+        <item>uk</item>
+        <item>ar</item>
+    </string-array>
+    <string-array name="pref_sandfly_keyboard_languages_entries" translatable="false">
+        <item>@string/word_language_en_us</item>
+        <item>@string/word_language_en_gb</item>
+        <item>@string/word_language_de</item>
+        <item>@string/word_language_es</item>
+        <item>@string/word_language_fr</item>
+        <item>@string/word_language_pt_br</item>
+        <item>@string/word_language_pt_pt</item>
+        <item>@string/word_language_hu</item>
+        <item>@string/word_language_tr</item>
+        <item>@string/word_language_ru</item>
+        <item>@string/word_language_uk</item>
+        <item>@string/word_language_ar</item>
+    </string-array>
     <!-- BrailleTyping.PRESSES_TOGETHER and PRESSES_ONE_AT_A_TIME. -->
     <string-array name="pref_sandfly_keyboard_braille_presses_values" translatable="false">
         <item>together</item>
@@ -401,6 +434,17 @@
         <item>both_hands</item>
         <item>left_hand</item>
         <item>right_hand</item>
+    </string-array>
+    <!-- Values of PIN pad typing: FocusProcessorForTapAndTouchExploration.PIN_PAD_*. -->
+    <string-array name="pref_pin_pad_typing_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string-array name="pref_pin_pad_typing_entries" translatable="false">
+        <item>@string/value_pin_pad_typing_same_as_keyboard</item>
+        <item>@string/value_pin_pad_typing_lift_to_type</item>
+        <item>@string/gesture_name_double_tap</item>
     </string-array>
     <string-array name="pref_sandfly_keyboard_held_keys_values" translatable="false">
         <item>alt</item>
@@ -619,6 +663,7 @@
     <string name="pref_scroll_ahead_key" translatable="false">pref_scroll_ahead</string>
     <string name="pref_speak_while_scrolling_key" translatable="false">pref_speak_while_scrolling</string>
     <string name="pref_focus_text_inside_items_key" translatable="false">pref_focus_text_inside_items_choice</string>
+    <string name="pref_focus_unlabeled_buttons_inside_items_key" translatable="false">pref_focus_unlabeled_buttons_inside_items</string>
     <string name="pref_first_item_interrupts_window_name_key" translatable="false">pref_first_item_interrupts_window_name_key</string>
     <!-- Window names. Replaces the speak system window titles and first item interrupts window name
          switches, which only the migration in WindowNamesSetting reads now. -->
@@ -2926,6 +2971,8 @@
   <string name="shortcut_value_next_word_suggestion" translatable="false">NEXT_WORD_SUGGESTION</string>
   <string name="shortcut_value_previous_word_suggestion" translatable="false">PREVIOUS_WORD_SUGGESTION</string>
   <string name="shortcut_value_type_word_suggestion" translatable="false">TYPE_WORD_SUGGESTION</string>
+  <string name="shortcut_value_next_keyboard_language" translatable="false">NEXT_KEYBOARD_LANGUAGE</string>
+  <string name="shortcut_value_previous_keyboard_language" translatable="false">PREVIOUS_KEYBOARD_LANGUAGE</string>
   <string name="keycombo_shortcut_other_toggle_browse_mode_extra" translatable="false">keycombo_shortcut_other_toggle_browse_mode_extra</string>
   <string name="shortcut_value_granular_editing" translatable="false">GRANULAR_EDITING</string>
   <string name="shortcut_value_dictate" translatable="false">DICTATE</string>
@@ -3159,6 +3206,8 @@
   <string name="shortcut_value_ask_about_image" translatable="false">ASK_ABOUT_IMAGE</string>
   <string name="shortcut_value_share_focused_image" translatable="false">SHARE_FOCUSED_IMAGE</string>
   <string name="shortcut_value_share_screenshot" translatable="false">SHARE_SCREENSHOT</string>
+  <string name="shortcut_value_read_text_in_image" translatable="false">READ_TEXT_IN_IMAGE</string>
+  <string name="shortcut_value_read_text_on_screen" translatable="false">READ_TEXT_ON_SCREEN</string>
   <string name="shortcut_value_report_ai_response" translatable="false">REPORT_AI_RESPONSE</string>
   <string name="shortcut_value_announce_current_time_and_date" translatable="false">ANNOUNCE_CURRENT_TIME_AND_DATE</string>
   <string name="shortcut_value_announce_battery_state" translatable="false">ANNOUNCE_BATTERY_STATE</string>
@@ -3212,6 +3261,7 @@
   <string name="shortcut_value_toggle_switch_languages" translatable="false">TOGGLE_SWITCH_LANGUAGES</string>
   <string name="shortcut_value_toggle_identify_languages_from_words" translatable="false">TOGGLE_IDENTIFY_LANGUAGES_FROM_WORDS</string>
   <string name="shortcut_value_toggle_speech_dictionary" translatable="false">TOGGLE_SPEECH_DICTIONARY</string>
+  <string name="shortcut_value_toggle_speech_earpiece" translatable="false">TOGGLE_SPEECH_EARPIECE</string>
   <string name="shortcut_value_toggle_focus_text_inside_items" translatable="false">TOGGLE_FOCUS_TEXT_INSIDE_ITEMS</string>
   <string name="shortcut_value_speech_pitch_decrease" translatable="false">SPEECH_PITCH_DECREASE</string>
   <string name="shortcut_value_speech_pitch_increase" translatable="false">SPEECH_PITCH_INCREASE</string>
@@ -3639,6 +3689,7 @@
     <bool name="pref_scroll_ahead_default">true</bool>
     <bool name="pref_speak_while_scrolling_default">true</bool>
     <string name="pref_focus_text_inside_items_choice_default" translatable="false">off</string>
+    <bool name="pref_focus_unlabeled_buttons_inside_items_default">false</bool>
     <bool name="pref_first_item_interrupts_window_name_default">false</bool>
     <bool name="pref_auto_enter_table_navigation_default">false</bool>
     <bool name="pref_tree_debug_default">false</bool>

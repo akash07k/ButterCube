@@ -291,6 +291,7 @@ import io.github.aaron_gh.sandfly.screenreader.monitor.ScreenAnnouncementSetting
 import io.github.aaron_gh.sandfly.screenreader.monitor.VolumeChangeFeedback;
 import io.github.aaron_gh.sandfly.screenreader.monitor.VolumeMonitor;
 import io.github.aaron_gh.sandfly.screenreader.notificationlist.NotificationListService;
+import io.github.aaron_gh.sandfly.screenreader.notificationlist.SensitiveNotifications;
 import io.github.aaron_gh.sandfly.screenreader.applauncher.HomeScreenApps;
 import io.github.aaron_gh.sandfly.screenreader.overview.AppSwitcherKeys;
 import io.github.aaron_gh.sandfly.screenreader.overview.RecentAppSteps;
@@ -322,6 +323,8 @@ import io.github.aaron_gh.sandfly.screenreader.screenelements.ScreenElements;
 import io.github.aaron_gh.sandfly.screenreader.distribution.Distribution;
 import io.github.aaron_gh.sandfly.screenreader.shizuku.ShizukuClipboard;
 import io.github.aaron_gh.sandfly.screenreader.shizuku.ShizukuGrants;
+import io.github.aaron_gh.sandfly.screenreader.soundthemes.EventSounds;
+import io.github.aaron_gh.sandfly.screenreader.soundthemes.EventSoundsMonitor;
 import io.github.aaron_gh.sandfly.screenreader.soundthemes.SoundThemes;
 import io.github.aaron_gh.sandfly.screenreader.soundthemes.ThemeFeedback;
 import io.github.aaron_gh.sandfly.screenreader.speech.SpeechCacheController;
@@ -1138,6 +1141,10 @@ public class SandFlyService extends AccessibilityServiceCompat
     final long turningOffTime = SystemClock.uptimeMillis();
     cancelContinuousCopy();
     interruptAllFeedback(/* stopTtsSpeechCompletely= */ false);
+    // On a player of its own, since the sounds are shut down with the last speech queued below.
+    if (!PauseController.isPaused()) {
+      EventSounds.playDetached(this, R.id.sandfly_off);
+    }
     storeSandFlyUserUsage();
     if (pipeline != null) {
       pipeline.onUnbind(calculateFinalAnnouncementVolume(), disableSandFlyCompleteAction);
@@ -1204,6 +1211,7 @@ public class SandFlyService extends AccessibilityServiceCompat
     }
     AutomaticTranslation.stop();
     WordLanguageGuesser.stop();
+    EventSounds.setPlayer(null);
 
     if (keyboardWindowSounds != null) {
       keyboardWindowSounds.shutdown();
@@ -1500,6 +1508,8 @@ public class SandFlyService extends AccessibilityServiceCompat
   @Override
   public void onAccessibilityEvent(AccessibilityEvent event) {
     ProHooks.onAccessibilityEvent(event);
+    // Keeps the text of new notifications that Android hides from the notification list.
+    SensitiveNotifications.onAccessibilityEvent(this, event);
     // Before anything that drops the event or reads the cached root.
     if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
         || event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
@@ -1650,6 +1660,10 @@ public class SandFlyService extends AccessibilityServiceCompat
       if (AppSpeechFilter.onWindowsChanged(this)) {
         interruptAllFeedback(/* stopTtsSpeechCompletely= */ false);
       }
+    }
+    if (eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
+      // The screen grid waits for the keyboard's window to go.
+      ScreenGrid.onWindowsChanged(this);
     }
     if (eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
         && HomeScreenPages.isHomePackage(this, event.getPackageName())) {
@@ -3352,6 +3366,13 @@ public class SandFlyService extends AccessibilityServiceCompat
     accessibilityEventProcessor = new AccessibilityEventProcessor(this, displayMonitor);
     feedbackController = new FeedbackController(this);
     feedbackController.setSoundHaptics(SoundVibrations.patternIds(this));
+    // Event sounds that SandFly plays outside the compositor, such as typing and Speech off.
+    EventSounds.setPlayer(
+        soundId -> {
+          if (feedbackController != null && isServiceActive() && !PauseController.isPaused()) {
+            feedbackController.playAuditoryWithoutHaptic(soundId, EVENT_ID_UNTRACKED);
+          }
+        });
     audioDeviceRouter = new AudioDeviceRouter(this);
     audioDeviceRouter.startMonitoring();
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -4175,6 +4196,7 @@ public class SandFlyService extends AccessibilityServiceCompat
     addEventListener(processorEventQueue);
     addEventListener(processorPhoneticLetters);
     addEventListener(new ProcessorEmojiTraversal(this, pipeline.getFeedbackReturner()));
+    addEventListener(new EventSoundsMonitor(this));
     listReader = new ListReader(this, pipeline.getFeedbackReturner());
     addEventListener(listReader);
 
@@ -5418,6 +5440,10 @@ public class SandFlyService extends AccessibilityServiceCompat
             R.string.pref_speak_while_scrolling_key, R.bool.pref_speak_while_scrolling_default));
     AccessibilityNodeInfoUtils.setFocusTextInsideItems(
         TextInsideItemsSetting.toNodeChoice(TextInsideItemsSetting.read(prefs)));
+    AccessibilityNodeInfoUtils.setFocusUnlabeledButtonsInsideItems(
+        getBooleanPref(
+            R.string.pref_focus_unlabeled_buttons_inside_items_key,
+            R.bool.pref_focus_unlabeled_buttons_inside_items_default));
 
     // If performance statistics changing enabled setting... clear collected stats.
     boolean performanceEnabled =
@@ -5469,6 +5495,9 @@ public class SandFlyService extends AccessibilityServiceCompat
     accessibilityFocusInterpreter.setHoldKeysDown(
         getBooleanPref(
             R.string.pref_typing_hold_keys_down_key, R.bool.pref_typing_hold_keys_down_default));
+    accessibilityFocusInterpreter.setPinPadTyping(
+        SharedPreferencesUtils.getIntFromStringPref(
+            prefs, res, R.string.pref_pin_pad_typing_key, R.string.pref_pin_pad_typing_default));
     TwoFingerRotationTracker.setStepDegrees(
         SharedPreferencesUtils.getIntFromStringPref(
             prefs,
@@ -5728,6 +5757,7 @@ public class SandFlyService extends AccessibilityServiceCompat
     ThemeFeedback soundTheme = SoundThemes.feedback(this, prefs);
     Map<String, String> customSounds = soundTheme.getSoundPaths();
     feedbackController.setCustomSounds(customSounds);
+    EventSounds.update(customSounds, auditoryEnabled);
     if (volumeChangeFeedback != null) {
       volumeChangeFeedback.setCustomSound(customSounds.get(SoundThemes.VOLUME_CHANGE));
     }

@@ -38,6 +38,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.Accessibilit
 import androidx.core.view.accessibility.AccessibilityViewCommand
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
+import androidx.preference.PreferenceScreen
 import androidx.preference.PreferenceViewHolder
 import io.github.aaron_gh.sandfly.material.preference.AccessibilitySuiteListPreference
 import io.github.aaron_gh.sandfly.material.preference.AccessibilitySuitePreference
@@ -46,6 +47,7 @@ import io.github.aaron_gh.sandfly.screenreader.R
 import io.github.aaron_gh.sandfly.screenreader.controlsounds.ControlSounds
 import io.github.aaron_gh.sandfly.screenreader.controlsounds.ControlSoundsSettings
 import io.github.aaron_gh.sandfly.screenreader.individualfeedback.FeedbackItem
+import io.github.aaron_gh.sandfly.screenreader.individualfeedback.IndividualFeedbackSettings
 import io.github.aaron_gh.sandfly.screenreader.individualfeedback.SoundPreview
 import io.github.aaron_gh.sandfly.screenreader.preference.base.SandFlyBaseFragment
 import io.github.aaron_gh.sandfly.utils.SharedPreferencesUtils
@@ -221,14 +223,33 @@ class ThemeSoundsFragment : SandFlyBaseFragment() {
     screen.addPreference(reset)
     resetPreference = reset
 
+    rows.clear()
+    // SandFly's own sounds, and then the events that play only a sound the theme gives them, by
+    // topic.
+    addSounds(
+      screen,
+      getString(R.string.theme_sounds_category),
+      SoundThemes.SOUNDS.filterNot { EventSounds.isEventSound(it) },
+    )
+    for (group in EventSounds.GROUPS) {
+      addSounds(screen, getString(group.title), group.items)
+    }
+    refresh()
+  }
+
+  /** Adds a category titled [title] with a row for each of [items]. */
+  private fun addSounds(screen: PreferenceScreen, title: CharSequence, items: List<FeedbackItem>) {
+    val context = requireContext()
     val sounds =
       PreferenceCategory(context).apply {
-        setTitle(R.string.theme_sounds_category)
+        this.title = title
         isIconSpaceReserved = false
       }
     screen.addPreference(sounds)
-    rows.clear()
-    for (item in SoundThemes.SOUNDS) {
+    for (item in items) {
+      // An event without a sound of SandFly's own has nothing to go back to: removing its sound
+      // is setting it to no sound.
+      val eventSound = hasNoBuiltInSound(item)
       val row =
         SoundRow(
           context,
@@ -236,7 +257,8 @@ class ThemeSoundsFragment : SandFlyBaseFragment() {
           preview = { preview(item) },
           setNone = {
             if (!closing && available()) {
-              SoundThemes.setNone(context, prefs, item)
+              if (eventSound) SoundThemes.removeSound(context, prefs, item)
+              else SoundThemes.setNone(context, prefs, item)
               refresh()
             }
           },
@@ -249,12 +271,15 @@ class ThemeSoundsFragment : SandFlyBaseFragment() {
           chooseFile = { if (!closing && available()) launchChooser(item) },
           canPreview = {
             val theme = currentTheme()
-            theme != null && !SoundThemes.isNone(theme, item)
+            theme != null &&
+              !SoundThemes.isNone(theme, item) &&
+              (!eventSound || SoundThemes.soundFiles(theme)[item.key] != null)
           },
-          isNone = { currentTheme()?.let { SoundThemes.isNone(it, item) } ?: false },
+          isNone = { currentTheme()?.let { isSilent(it, item) } ?: false },
           canReset = {
             val theme = currentTheme()
-            theme != null &&
+            !eventSound &&
+              theme != null &&
               (SoundThemes.soundFiles(theme)[item.key] != null || SoundThemes.isNone(theme, item))
           },
         )
@@ -265,8 +290,23 @@ class ThemeSoundsFragment : SandFlyBaseFragment() {
       sounds.addPreference(row)
       rows += row
     }
-    refresh()
   }
+
+  /**
+   * Whether [item] plays no sound in [theme]: set to no sound, or, for an event without a sound of
+   * SandFly's own, without a sound file.
+   */
+  private fun isSilent(
+    theme: SoundTheme,
+    item: FeedbackItem,
+    files: Map<String, java.io.File>? = null,
+  ): Boolean =
+    SoundThemes.isNone(theme, item) ||
+      (hasNoBuiltInSound(item) && (files ?: SoundThemes.soundFiles(theme))[item.key] == null)
+
+  /** Whether [item] has no sound of SandFly's own, so it plays only a file of the theme. */
+  private fun hasNoBuiltInSound(item: FeedbackItem): Boolean =
+    EventSounds.isEventSound(item) || item.key in IndividualFeedbackSettings.NO_BUILT_IN_SOUND
 
   override fun onSaveInstanceState(outState: Bundle) {
     super.onSaveInstanceState(outState)
@@ -451,7 +491,7 @@ class ThemeSoundsFragment : SandFlyBaseFragment() {
       row.summary =
         context.getString(
           when {
-            SoundThemes.isNone(theme, row.item) -> R.string.theme_sound_summary_no_sound
+            isSilent(theme, row.item, custom) -> R.string.theme_sound_summary_no_sound
             row.item.key in custom -> R.string.theme_sound_summary_custom
             else -> R.string.theme_sound_summary_default
           }
@@ -465,7 +505,9 @@ class ThemeSoundsFragment : SandFlyBaseFragment() {
     val context = requireContext()
     if (closing || !available()) return
     val theme = resolveTheme() ?: return
-    val isNone = SoundThemes.isNone(theme, item)
+    val eventSound = hasNoBuiltInSound(item)
+    val isNone = isSilent(theme, item)
+    val silent = isNone
     val hasCustom = SoundThemes.soundFiles(theme)[item.key] != null
     val choices = ArrayList<Pair<Int, () -> Unit>>()
     choices +=
@@ -478,20 +520,21 @@ class ThemeSoundsFragment : SandFlyBaseFragment() {
     if (folder != null) {
       choices += R.string.theme_sound_change_folder to { pickFolder(item, folder) }
     }
-    if (!isNone) {
+    if (!silent) {
       choices += R.string.theme_sound_preview to { preview(item) }
     }
-    if (!isNone) {
+    if (!silent) {
       choices +=
         R.string.theme_sound_none to
           {
             if (!closing && available()) {
-              SoundThemes.setNone(context, prefs, item)
+              if (eventSound) SoundThemes.removeSound(context, prefs, item)
+              else SoundThemes.setNone(context, prefs, item)
               refresh()
             }
           }
     }
-    if (hasCustom || isNone) {
+    if (!eventSound && (hasCustom || isNone)) {
       choices +=
         R.string.theme_sound_use_default to
           {

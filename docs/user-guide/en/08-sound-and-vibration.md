@@ -59,7 +59,8 @@ The sounds, by the names shown in **Individual sounds and vibrations** and in th
 | **Link** | A link in text. |
 | **Formatted text** | Formatted text, such as bold. |
 | **Emoji** | After an emoji, with **Verbosity** > **After emoji names** set to **Play a sound**. No built-in vibration; a sound theme can give it one. See [](#verbosity-emoji). |
-| **Screen off** and **Screen on** | The screen turns off or on. |
+| **Screen off** and **Screen on** | The screen turns off or on, in every ringer mode. **Screen on** plays when the screen turns on, before the phone is unlocked. Not on watches. |
+| **Unlock** | The phone is unlocked. No built-in sound or vibration; a sound theme can give it both. Not on watches. |
 | **Screen hidden** and **Screen shown** | The screen is hidden, or shown again. See [](#display). |
 | **Loading** | A description or other result is loading. |
 | **On-device AI model loading** | The on-device AI model is loading. |
@@ -172,9 +173,20 @@ You can replace any sound of a theme with a sound file. To replace sounds withou
    - **No sound**: plays no sound for the event.
    - **Use SandFly's sound**: goes back to the built-in sound.
 
-The summary of each sound shows **SandFly's sound**, **Theme sound** or **No sound**. The same actions are in the actions menu of each sound, as **Preview**, **Set to no sound**, **Use SandFly's sound** and **Choose a sound file**. **Use SandFly's sounds for all** removes every sound of the theme and uses the built-in sounds.
+The summary of each sound shows **SandFly's sound**, **Theme sound** or **No sound**. **Unlock**, which has no built-in sound, shows **No sound** until you choose a file for it. The same actions are in the actions menu of each sound, as **Preview**, **Set to no sound**, **Use SandFly's sound** and **Choose a sound file**. **Use SandFly's sounds for all** removes every sound of the theme and uses the built-in sounds.
 
 The sound list also has sounds that **Individual sounds and vibrations** doesn't: **Volume change**, which plays for each volume step when **Volume change feedback** is set to a tone (see [](#buttons)), and the braille keyboard typing sounds, which play with **Typing sounds** on in the braille keyboard settings (see [](#braille)).
+
+#### Sounds for more events {#sound-themes-event-sounds}
+
+Below the built-in sounds, **Sounds** lists events that have no built-in sound. They play only a sound that you choose or that a theme gives them, so nothing changes until you choose one. Their summary shows **No sound** or **Theme sound**. **No sound** removes the sound. They have no vibration and no switch in **Individual sounds and vibrations**.
+
+- **Typing**: **Character typed**, **Capital letter typed**, **Space typed**, **New line typed**, **Character typed in a password field** and **Character deleted**. They play for every keyboard, on-screen or physical, except the braille keyboard, which has its own typing sounds. A word that a keyboard replaces, such as a correction or a suggestion, plays no typing sound.
+- **Text editing**: **Text deleted**, for more than one character deleted at once; **Text cut**, **Text copied** and **Text pasted**, for the **Cut**, **Copy** and **Paste** commands of SandFly.
+- **Moving through text**: **Move by character**, **Move by word**, **Move by line** and **Move by paragraph**. In a text field being edited, the sound plays in place of **Insertion point moved**.
+- **Focused item**: **Heading**, **Bold text** and **Italic text** (text with a bold or italic part), **Disabled item**, **Checked** and **Not checked** (checkboxes and radio buttons), **Switch on** and **Switch off** (switches and toggle buttons), and **First item in a list** and **Last item in a list**. They play with the focus sound. **Checked**, **Not checked**, **Switch on** and **Switch off** also play when a click changes the state. The last item of a list counts only when the app gives the number of items.
+- **Screen changes**: **Dialog opened**; **Pop-up opened** and **Pop-up closed**, for pop-up menus, drop-down lists and the options of an app on the home screen; **Expanded** and **Collapsed**, when a click expands or collapses an item; **Progress complete**, when a progress bar that SandFly follows reaches 100%. **Pop-up closed** plays only for a pop-up in a window of its own.
+- **SandFly**: **SandFly on** and **SandFly off**, **Speech on** and **Speech off** (the **Turn speech on or off** command), **Direct touch on** and **Direct touch off**, **Automatic translation on** and **Automatic translation off** (the **Automatic translation** reading control), and **Speech translated**, when automatic translation translates speech or a notification.
 
 #### Choose sounds from a folder {#sound-themes-folder}
 
@@ -287,6 +299,8 @@ While **Audio output device** sends audio to the phone speaker or to a wired, US
 While speech doesn't use the accessibility volume, Android plays the accessibility sounds of other apps, such as the tones of voice typing, at the media volume.
 
 The **Speech volume** reading control switches between these volumes, and the **Accessibility volume** reading control changes the accessibility volume. See [](#sound-reading-controls).
+
+The **Speech on earpiece** command, in the **Speech** category of commands, switches **Volume control for speech** to **Call volume, earpiece**, and back to the volume chosen before, or to **Accessibility volume** if that is unknown. SandFly announces the volume it switched to. The command has no gesture by default; see [](#gestures-change). It changes only where SandFly speech and sounds play, not the audio of other apps.
 
 ### Lower other audio while SandFly speaks {#sound-ducking}
 

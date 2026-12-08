@@ -127,6 +127,7 @@ import io.github.aaron_gh.sandfly.screenreader.ScreenTreeDebug;
 import io.github.aaron_gh.sandfly.screenreader.actor.ContinuousCopy;
 import io.github.aaron_gh.sandfly.screenreader.actor.DocumentEdgeEdit;
 import io.github.aaron_gh.sandfly.screenreader.actor.ImageSharer;
+import io.github.aaron_gh.sandfly.screenreader.actor.ScreenTextReader;
 import io.github.aaron_gh.sandfly.screenreader.actor.SpeechRateAndPitchActor;
 import io.github.aaron_gh.sandfly.screenreader.actor.SystemActionPerformer;
 import io.github.aaron_gh.sandfly.screenreader.analytics.SandFlyAnalytics;
@@ -172,6 +173,7 @@ import io.github.aaron_gh.sandfly.screenreader.directtouch.DirectTouchController
 import io.github.aaron_gh.sandfly.screenreader.doubletaptaps.DoubleTapTapsApps;
 import io.github.aaron_gh.sandfly.screenreader.keyboard.CtrlToApps;
 import io.github.aaron_gh.sandfly.screenreader.clipboard.ClipboardHistoryOverlay;
+import io.github.aaron_gh.sandfly.screenreader.speech.SpeechEarpiece;
 import io.github.aaron_gh.sandfly.screenreader.speechdictionary.SpeechDictionary;
 import io.github.aaron_gh.sandfly.screenreader.speechhistory.SpeechHistoryFragment;
 import io.github.aaron_gh.sandfly.screenreader.granularediting.CharacterCount;
@@ -284,6 +286,7 @@ public class GestureController {
   private final HandwritingAppLauncher handwritingAppLauncher;
   private final BrailleScreenInput brailleScreenInput;
   private final AiDictation dictation;
+  private final ScreenTextReader screenTextReader;
   // For Speak position. Set once the service has made them.
   private @Nullable ScrollEventInterpreter scrollEventInterpreter;
   private @Nullable TextTraversalTracker textTraversalTracker;
@@ -357,6 +360,7 @@ public class GestureController {
     translateFieldCommand =
         new TranslateFieldCommand(service, pipeline, menuManager, translateCommand);
     dictation = new AiDictation(service, pipeline);
+    screenTextReader = new ScreenTextReader(service, pipeline);
   }
 
   /** Stops what gestures started that is still going on. */
@@ -374,6 +378,7 @@ public class GestureController {
     // Before dictation, whose shutdown answers the recording of voice editing.
     VoiceEditing.shutdown();
     dictation.shutdown();
+    screenTextReader.shutdown();
     QuickTasks.stop();
   }
 
@@ -647,6 +652,7 @@ public class GestureController {
     R.string.shortcut_value_toggle_switch_languages,
     R.string.shortcut_value_toggle_identify_languages_from_words,
     R.string.shortcut_value_toggle_speech_dictionary,
+    R.string.shortcut_value_toggle_speech_earpiece,
     R.string.shortcut_value_speech_pitch_decrease,
     R.string.shortcut_value_speech_pitch_increase,
     R.string.shortcut_value_speech_rate_decrease,
@@ -687,6 +693,7 @@ public class GestureController {
   private void runAction(String action, EventId eventId) {
     RecentUserInput.mark();
     MacroRecorder.onCommand(service, action);
+    Scripts.onCommand(action);
     NotificationReader.onUserAction(isTextEditingAction(action));
     boolean defaultItemNavigation =
         action.equals(service.getString(R.string.shortcut_value_next))
@@ -970,6 +977,12 @@ public class GestureController {
       if (!result) {
         SandFlyKeyboardHost.speak(service.getString(R.string.sandfly_keyboard_needed));
       }
+    } else if (action.equals(service.getString(R.string.shortcut_value_next_keyboard_language))
+        || action.equals(service.getString(R.string.shortcut_value_previous_keyboard_language))) {
+      result =
+          SandFlyKeyboardHost.switchLanguage(
+              service,
+              action.equals(service.getString(R.string.shortcut_value_next_keyboard_language)));
     } else if (action.equals(service.getString(R.string.shortcut_value_refresh))) {
       result = pullToRefresh.refresh(eventId);
     } else if (action.equals(service.getString(R.string.shortcut_value_media_control))) {
@@ -1653,6 +1666,13 @@ public class GestureController {
                       /* useInputFocusIfEmpty= */ false),
                   actorState,
                   /* speak= */ true));
+    } else if (action.equals(service.getString(R.string.shortcut_value_read_text_in_image))
+        || action.equals(service.getString(R.string.shortcut_value_read_text_on_screen))) {
+      result =
+          screenTextReader.read(
+              accessibilityFocusMonitor.getAccessibilityFocus(/* useInputFocusIfEmpty= */ false),
+              /* wholeScreen= */ action.equals(
+                  service.getString(R.string.shortcut_value_read_text_on_screen)));
     } else if (action.equals(service.getString(R.string.shortcut_value_share_focused_image))
         || action.equals(service.getString(R.string.shortcut_value_share_screenshot))) {
       result =
@@ -1902,6 +1922,9 @@ public class GestureController {
       speak(
           service.getString(
               on ? R.string.speech_dictionary_now_on : R.string.speech_dictionary_now_off));
+    } else if (action.equals(service.getString(R.string.shortcut_value_toggle_speech_earpiece))) {
+      String stream = SpeechEarpiece.toggle(SharedPreferencesUtils.getSharedPreferences(service));
+      speak(SpeechEarpiece.streamName(service, stream));
     } else if (SandflyAi.getFeatures() != null
         && action.equals(service.getString(R.string.shortcut_value_ai_agent))) {
       SandflyAi.getFeatures().startAgent(service);

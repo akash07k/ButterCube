@@ -885,6 +885,10 @@ object Commands {
           R.string.shortcut_toggle_speech_dictionary,
         )
         gesture(
+          R.string.shortcut_value_toggle_speech_earpiece,
+          R.string.shortcut_toggle_speech_earpiece,
+        )
+        gesture(
           R.string.shortcut_value_voice_profiles,
           R.string.shortcut_voice_profiles,
           Key.SHOW_VOICE_PROFILES,
@@ -1088,6 +1092,16 @@ object Commands {
           R.string.shortcut_type_word_suggestion,
           available = !FormFactorUtils.isAndroidWear(),
         )
+        gesture(
+          R.string.shortcut_value_next_keyboard_language,
+          R.string.shortcut_next_keyboard_language,
+          available = !FormFactorUtils.isAndroidWear(),
+        )
+        gesture(
+          R.string.shortcut_value_previous_keyboard_language,
+          R.string.shortcut_previous_keyboard_language,
+          available = !FormFactorUtils.isAndroidWear(),
+        )
         gesture(R.string.shortcut_value_dictate, R.string.shortcut_dictate)
         gesture(R.string.shortcut_value_voice_editing, R.string.shortcut_voice_editing)
         gesture(
@@ -1254,6 +1268,16 @@ object Commands {
           available = screen,
         )
         val screenshots = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+        gesture(
+          R.string.shortcut_value_read_text_in_image,
+          R.string.title_read_text_in_image,
+          available = captions,
+        )
+        gesture(
+          R.string.shortcut_value_read_text_on_screen,
+          R.string.title_read_text_on_screen,
+          available = captions,
+        )
         gesture(
           R.string.shortcut_value_share_focused_image,
           R.string.title_share_focused_image,
