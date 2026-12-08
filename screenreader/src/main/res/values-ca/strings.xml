@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1,5 cm</string>
   <string name="value_single_tap_distance_20mm">2 cm</string>
   <string name="title_pref_single_tap_within_tap_time">Toc únic només dins del temps entre tocs</string>
-  <string name="message_focus_delay_single_tap">Amb %1$s, s\'activa «Fes un toc per activar»: un toc a l\'element enfocat o a prop seu executa l\'ordre del doble toc.</string>
   <string name="pref_verbosity_title">Verbositat</string>
   <string name="pref_punctuation_title">Enuncia la puntuació i els símbols</string>
   <string name="title_pref_category_manage_focus_indicator">Indicador de focus</string>
@@ -1459,7 +1458,6 @@
     <string name="value_audio_output_device_wired_headphones">Auriculars amb cable</string>
     <string name="value_audio_output_device_usb_headset">Auriculars amb micròfon USB</string>
     <string name="value_audio_output_device_usb_device">Dispositiu d\'àudio USB</string>
-    <string name="title_pref_speaker_devices">Altaveu del telèfon amb aquests dispositius</string>
     <string name="summary_pref_speaker_devices_none">Cap</string>
     <string name="summary_pref_speaker_devices_no_devices">Encara no s\'ha connectat cap dispositiu Bluetooth o amb cable</string>
     <string name="pref_reduce_window_delay_summary">SandFly llegeix les pantalles noves més ràpid amb les animacions desactivades. Desactiva les animacions de tot el telèfon.</string>
@@ -2878,8 +2876,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, corregit</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, correcció desfeta</string>
     <string name="word_suggestions_hint">Llisca cap amunt o cap avall per triar i toca dues vegades per escriure</string>
-    <string name="title_pref_cyrillic_text_recognition">Reconeixement de text en ciríl·lic</string>
-    <string name="cyrillic_text_model_missing">No hi ha cap model de reconeixement de text per a <xliff:g id="language" example="Russian">%1$s</xliff:g>. Baixa\'l a Descripcions d\'imatges i pantalla, Reconeixement de text en ciríl·lic.</string>
     <string name="cyrillic_text_model_error_http">El servidor de baixades no ha acceptat la sol·licitud. Torna-ho a provar més tard.</string>
     <string name="title_pref_announce_caller">Anuncia qui truca</string>
     <string name="announce_caller_once">Una vegada</string>

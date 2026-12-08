@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">১.৫ ছেমি</string>
   <string name="value_single_tap_distance_20mm">২ ছেমি</string>
   <string name="title_pref_single_tap_within_tap_time">কেৱল টিপাৰ মাজৰ সময়ৰ ভিতৰত এবাৰ টিপা</string>
-  <string name="message_focus_delay_single_tap">%1$s বাছনি কৰিলে “সক্ৰিয় কৰিবলৈ এবাৰ টিপক” অন হয়: ফ’কাছত থকা বস্তুটোত বা ইয়াৰ ওচৰত টিপিলে দুবাৰ টিপাৰ কমাণ্ডটো চলে।</string>
   <string name="pref_verbosity_title">শব্দৰ বাহুল্যতা</string>
   <string name="pref_punctuation_title">যতিচিহ্ন আৰু চিহ্ন উচ্চাৰণ কৰক</string>
   <string name="title_pref_category_manage_focus_indicator">ফ’কাছৰ সূচক</string>
@@ -1455,7 +1454,6 @@
     <string name="value_audio_output_device_wired_headphones">তাঁৰযুক্ত হেডফ’ন</string>
     <string name="value_audio_output_device_usb_headset">USB হেডছেট</string>
     <string name="value_audio_output_device_usb_device">USB অডিঅ’ ডিভাইচ</string>
-    <string name="title_pref_speaker_devices">এই ডিভাইচবোৰৰ সৈতে ফ’নৰ স্পীকাৰ</string>
     <string name="summary_pref_speaker_devices_none">নাই</string>
     <string name="summary_pref_speaker_devices_no_devices">এতিয়ালৈকে কোনো ব্লুটুথ বা তাঁৰযুক্ত ডিভাইচ সংযোগ কৰা নাই</string>
     <string name="pref_reduce_window_delay_summary">এনিমেশ্বন অফ থাকিলে SandFlyএ নতুন স্ক্ৰীন দ্ৰুতভাৱে পঢ়ে। এইটোৱে গোটেই ফ’নৰ বাবে এনিমেশ্বন অফ কৰে।</string>
@@ -2866,8 +2864,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, সংশোধন কৰা হ’ল</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, সংশোধন আনডু কৰা হ’ল</string>
     <string name="word_suggestions_hint">বাছনি কৰিবলৈ ওপৰলৈ বা তললৈ ছোৱাইপ কৰক, তাৰ পিছত টাইপ কৰিবলৈ দুবাৰ টেপ কৰক</string>
-    <string name="title_pref_cyrillic_text_recognition">ছিৰিলিক পাঠ চিনাক্তকৰণ</string>
-    <string name="cyrillic_text_model_missing"><xliff:g id="language" example="Russian">%1$s</xliff:g>ৰ বাবে কোনো পাঠ চিনাক্তকৰণৰ মডেল নাই। প্ৰতিচ্ছবি আৰু স্ক্ৰীনৰ বিৱৰণ, ছিৰিলিক পাঠ চিনাক্তকৰণত ডাউনল’ড কৰক।</string>
     <string name="cyrillic_text_model_error_http">ডাউনল’ড ছাৰ্ভাৰে অনুৰোধ গ্ৰহণ কৰা নাই। পিছত পুনৰ চেষ্টা কৰক।</string>
     <string name="title_pref_announce_caller">কলকাৰীৰ ঘোষণা কৰক</string>
     <string name="announce_caller_once">এবাৰ</string>

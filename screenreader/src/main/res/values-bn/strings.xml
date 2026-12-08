@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">১.৫ সেমি</string>
   <string name="value_single_tap_distance_20mm">২ সেমি</string>
   <string name="title_pref_single_tap_within_tap_time">শুধু ট্যাপগুলির মধ্যের সময়ের ভিতরে একবার ট্যাপ</string>
-  <string name="message_focus_delay_single_tap">%1$s বেছে নিলে “চালু করতে একবার ট্যাপ করুন” চালু হয়: ফোকাস করা আইটেমে বা তার কাছে ট্যাপ করলে ডবল ট্যাপের কমান্ড চলে।</string>
   <string name="pref_verbosity_title">ভার্বোসিটি</string>
   <string name="pref_punctuation_title">যতিচিহ্ন ও প্রতীক পড়ে শোনায়</string>
   <string name="title_pref_category_manage_focus_indicator">ফোকাস ইন্ডিকেটর</string>
@@ -1458,7 +1457,6 @@
     <string name="value_audio_output_device_wired_headphones">তারযুক্ত হেডফোন</string>
     <string name="value_audio_output_device_usb_headset">USB হেডসেট</string>
     <string name="value_audio_output_device_usb_device">USB অডিও ডিভাইস</string>
-    <string name="title_pref_speaker_devices">এই ডিভাইসগুলির সাথে ফোনের স্পিকার</string>
     <string name="summary_pref_speaker_devices_none">কোনওটিই নয়</string>
     <string name="summary_pref_speaker_devices_no_devices">এখনও কোনও ব্লুটুথ বা তারযুক্ত ডিভাইস কানেক্ট করা হয়নি</string>
     <string name="pref_reduce_window_delay_summary">অ্যানিমেশন বন্ধ থাকলে SandFly নতুন স্ক্রিন দ্রুত পড়ে। এটি পুরো ফোনের জন্য অ্যানিমেশন বন্ধ করে।</string>
@@ -2869,8 +2867,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, সংশোধন করা হয়েছে</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, সংশোধন পূর্বাবস্থায় ফেরানো হয়েছে</string>
     <string name="word_suggestions_hint">বেছে নিতে উপরে বা নিচে সোয়াইপ করুন, তারপর টাইপ করতে দুবার ট্যাপ করুন</string>
-    <string name="title_pref_cyrillic_text_recognition">সিরিলিক টেক্সট শনাক্তকরণ</string>
-    <string name="cyrillic_text_model_missing"><xliff:g id="language" example="Russian">%1$s</xliff:g>-এর জন্য টেক্সট শনাক্তকরণ মডেল নেই। ছবি ও স্ক্রিনের বিবরণ, সিরিলিক টেক্সট শনাক্তকরণে এটি ডাউনলোড করুন।</string>
     <string name="cyrillic_text_model_error_http">ডাউনলোড সার্ভার অনুরোধ গ্রহণ করেনি। পরে আবার চেষ্টা করুন।</string>
     <string name="title_pref_announce_caller">কলারের নাম ঘোষণা করুন</string>
     <string name="announce_caller_once">একবার</string>

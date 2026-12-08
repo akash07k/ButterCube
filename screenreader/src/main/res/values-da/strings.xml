@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1,5 cm</string>
   <string name="value_single_tap_distance_20mm">2 cm</string>
   <string name="title_pref_single_tap_within_tap_time">Enkelt tryk kun inden for tiden mellem tryk</string>
-  <string name="message_focus_delay_single_tap">Med %1$s slås »Tryk én gang for at aktivere« til: et tryk på eller nær elementet med fokus udfører kommandoen for tryk to gange.</string>
   <string name="pref_verbosity_title">Detaljering</string>
   <string name="pref_punctuation_title">Læs tegn og symboler op</string>
   <string name="title_pref_category_manage_focus_indicator">Fokusindikator</string>
@@ -1458,7 +1457,6 @@
     <string name="value_audio_output_device_wired_headphones">Hovedtelefoner med ledning</string>
     <string name="value_audio_output_device_usb_headset">USB-headset</string>
     <string name="value_audio_output_device_usb_device">USB-lydenhed</string>
-    <string name="title_pref_speaker_devices">Telefonens højttaler med disse enheder</string>
     <string name="summary_pref_speaker_devices_none">Ingen</string>
     <string name="summary_pref_speaker_devices_no_devices">Ingen Bluetooth- eller kabelenheder er tilsluttet endnu</string>
     <string name="pref_reduce_window_delay_summary">SandFly læser nye skærme hurtigere, når animationer er deaktiveret. Dette deaktiverer animationer på hele telefonen.</string>
@@ -2869,8 +2867,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, rettet</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, rettelse fortrudt</string>
     <string name="word_suggestions_hint">Stryg op eller ned for at vælge, og tryk derefter to gange for at skrive</string>
-    <string name="title_pref_cyrillic_text_recognition">Genkendelse af kyrillisk tekst</string>
-    <string name="cyrillic_text_model_missing">Ingen tekstgenkendelsesmodel til <xliff:g id="language" example="Russian">%1$s</xliff:g>. Download den i Billed- og skærmbeskrivelser, Genkendelse af kyrillisk tekst.</string>
     <string name="cyrillic_text_model_error_http">Downloadserveren accepterede ikke anmodningen. Prøv igen senere.</string>
     <string name="title_pref_announce_caller">Annoncér opkalder</string>
     <string name="announce_caller_once">Én gang</string>

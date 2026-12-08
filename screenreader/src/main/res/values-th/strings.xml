@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1.5 ซม.</string>
   <string name="value_single_tap_distance_20mm">2 ซม.</string>
   <string name="title_pref_single_tap_within_tap_time">แตะครั้งเดียวเฉพาะภายในเวลาระหว่างการแตะ</string>
-  <string name="message_focus_delay_single_tap">เมื่อเลือก %1$s “แตะครั้งเดียวเพื่อเปิดใช้งาน” จะเปิดอยู่: การแตะบนหรือใกล้รายการที่โฟกัสจะเรียกใช้คำสั่งของการแตะสองครั้ง</string>
   <string name="pref_verbosity_title">การพูดรายละเอียด</string>
   <string name="pref_punctuation_title">พูดเครื่องหมายวรรคตอนและสัญลักษณ์</string>
   <string name="title_pref_category_manage_focus_indicator">สัญลักษณ์แสดงโฟกัส</string>
@@ -1562,7 +1561,6 @@
     <string name="value_audio_output_device_wired_headphones">หูฟังแบบมีสาย</string>
     <string name="value_audio_output_device_usb_headset">ชุดหูฟัง USB</string>
     <string name="value_audio_output_device_usb_device">อุปกรณ์เสียง USB</string>
-    <string name="title_pref_speaker_devices">ลำโพงโทรศัพท์เมื่อเชื่อมต่ออุปกรณ์เหล่านี้</string>
     <string name="summary_pref_speaker_devices_none">ไม่มี</string>
     <string name="summary_pref_speaker_devices_no_devices">ยังไม่ได้เชื่อมต่ออุปกรณ์ Bluetooth หรือแบบมีสาย</string>
     <string name="pref_reduce_window_delay_summary">SandFly อ่านหน้าจอใหม่เร็วขึ้นเมื่อปิดภาพเคลื่อนไหว การดำเนินการนี้จะปิดภาพเคลื่อนไหวสำหรับโทรศัพท์ทั้งหมด</string>
@@ -2863,8 +2861,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, แก้ไขแล้ว</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, เลิกแก้ไขแล้ว</string>
     <string name="word_suggestions_hint">ปัดขึ้นหรือลงเพื่อเลือก แล้วแตะสองครั้งเพื่อพิมพ์</string>
-    <string name="title_pref_cyrillic_text_recognition">การรู้จำข้อความซีริลลิก</string>
-    <string name="cyrillic_text_model_missing">ไม่มีโมเดลการรู้จำข้อความสำหรับ<xliff:g id="language" example="Russian">%1$s</xliff:g> ดาวน์โหลดได้ที่คำอธิบายรูปภาพและหน้าจอ, การรู้จำข้อความซีริลลิก</string>
     <string name="cyrillic_text_model_error_http">เซิร์ฟเวอร์ดาวน์โหลดไม่ยอมรับคำขอ ลองอีกครั้งในภายหลัง</string>
     <string name="title_pref_announce_caller">ประกาศผู้โทร</string>
     <string name="announce_caller_once">ครั้งเดียว</string>

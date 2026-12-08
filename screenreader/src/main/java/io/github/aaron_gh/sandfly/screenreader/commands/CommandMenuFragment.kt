@@ -33,7 +33,9 @@ import io.github.aaron_gh.sandfly.screenreader.preference.base.ItemListFragment
 import io.github.aaron_gh.sandfly.screenreader.preference.base.announce
 import io.github.aaron_gh.sandfly.screenreader.preference.base.focusAfterLayout
 import io.github.aaron_gh.sandfly.screenreader.preference.base.positionText
+import io.github.aaron_gh.sandfly.screenreader.preference.base.moveOptions
 import io.github.aaron_gh.sandfly.screenreader.preference.base.setMoveActions
+import io.github.aaron_gh.sandfly.screenreader.preference.search.LiveSearch
 import io.github.aaron_gh.sandfly.screenreader.preference.search.SettingsSearch
 import io.github.aaron_gh.sandfly.screenreader.selector.ReadingControlCommands
 
@@ -134,6 +136,14 @@ class CommandMenuFragment :
     val current = screen.category(R.string.item_list_current)
     val labels =
       Commands.labels(context, nodes.map { (it as? CommandMenus.Command)?.value.orEmpty() })
+    // The names that Move before lists, also of commands that aren't listed here.
+    val names =
+      nodes.mapIndexed { index, node ->
+        when (node) {
+          is CommandMenus.Submenu -> node.name
+          is CommandMenus.Command -> labels[index] ?: node.value
+        }
+      }
     nodes.forEachIndexed { index, node ->
       val name =
         when (node) {
@@ -141,7 +151,7 @@ class CommandMenuFragment :
           // A command this device or build doesn't have stays saved, and isn't listed.
           is CommandMenus.Command -> labels[index] ?: return@forEachIndexed
         }
-      current.addPreference(ItemRow(context, nodes, index, node, name))
+      current.addPreference(ItemRow(context, nodes, names, index, node, name))
       if (node is CommandMenus.Command) {
         commandOptions[node.value]?.forEach { option ->
           option.parent?.removePreference(option)
@@ -212,11 +222,16 @@ class CommandMenuFragment :
     )
   }
 
-  private fun showActions(nodes: List<CommandMenus.Node>, index: Int, node: CommandMenus.Node, name: CharSequence) {
+  private fun showActions(
+    nodes: List<CommandMenus.Node>,
+    names: List<CharSequence>,
+    index: Int,
+    node: CommandMenus.Node,
+    name: CharSequence,
+  ) {
     val actions = ArrayList<Pair<Int, () -> Unit>>()
     if (node is CommandMenus.Submenu) actions += R.string.menu_open to { open(node) }
-    if (index > 0) actions += R.string.action_move_up to { move(nodes, index, -1) }
-    if (index < nodes.size - 1) actions += R.string.action_move_down to { move(nodes, index, 1) }
+    actions += moveOptions(requireContext(), index, nodes.size, { names }) { move(nodes, index, it) }
     val destinations = CommandMenus.destinations(requireContext(), prefs, place, node)
     if (destinations.isNotEmpty()) {
       actions += R.string.menu_move_to to { moveTo(index, node, destinations) }
@@ -320,10 +335,11 @@ class CommandMenuFragment :
       .show()
   }
 
-  /** A command or submenu, at [index] of [nodes]. */
+  /** A command or submenu, at [index] of [nodes], whose names are [names]. */
   private inner class ItemRow(
     context: Context,
     private val nodes: List<CommandMenus.Node>,
+    private val names: List<CharSequence>,
     private val index: Int,
     private val node: CommandMenus.Node,
     private val name: CharSequence,
@@ -334,7 +350,7 @@ class CommandMenuFragment :
       isIconSpaceReserved = false
       title = name
       setOnPreferenceClickListener {
-        showActions(nodes, index, node, name)
+        showActions(nodes, names, index, node, name)
         true
       }
     }
@@ -343,7 +359,7 @@ class CommandMenuFragment :
       super.onBindViewHolder(holder)
       // Rows are reused for other preferences, so every bind replaces all the actions.
       val row = holder.itemView
-      setMoveActions(row, index, nodes.size) { move(nodes, index, it) }
+      setMoveActions(row, index, nodes.size, { names }) { move(nodes, index, it) }
       if (CommandMenus.destinations(context, prefs, place, node).isNotEmpty()) {
         val moveToText = getString(R.string.menu_move_to)
         ViewCompat.replaceAccessibilityAction(
@@ -493,23 +509,32 @@ abstract class AddCommandFragment : NotificationCodeFragment(R.string.edge_menu_
       }
       group.setCollapsible(getString(R.string.category_collapsed), getString(R.string.category_expanded))
     }
-    SettingsSearch.addSearchItem(screen) {
-      SettingsSearch.searchRows(
-        this,
-        { it.key?.startsWith("pref_menu_add_row_") == true },
-      ) { row ->
-        row.onPreferenceClickListener?.onPreferenceClick(row)
-      }
-    }
   }
+
+  /** Finds a command by its name, and adds it. */
+  override fun createLiveSearch(): LiveSearch =
+    LiveSearch(
+      this,
+      getString(android.R.string.search_go),
+      R.plurals.settings_search_results,
+      SettingsSearch.rowFinder(this, { it.key?.startsWith(ROW_KEY_PREFIX) == true }) { row ->
+        row.onPreferenceClickListener?.onPreferenceClick(row)
+      },
+    )
 
   /**
    * Removes [row] of [group], the row of a command just added, moves focus to the row after it, or
-   * to [group] when it was the last, and says [announcement].
+   * to [group] when it was the last, and says [announcement]. While the search field lists commands,
+   * focus moves to the command found after it.
    */
   protected fun removeRow(group: PreferenceGroup, row: Preference, announcement: String) {
     val index = (0 until group.preferenceCount).indexOfFirst { group.getPreference(it) == row }
     group.removePreference(row)
+    val search = liveSearch
+    if (search != null && search.isShowingResults) {
+      search.refresh(announcement)
+      return
+    }
     val next = group.takeIf { it.preferenceCount > 0 }?.getPreference(minOf(index, group.preferenceCount - 1))
     listView?.let { focusAfterLayout(it, next ?: group, announcement) }
   }
@@ -529,7 +554,7 @@ abstract class AddCommandFragment : NotificationCodeFragment(R.string.edge_menu_
       if (command.value in leftOut) continue
       group.addPreference(
         Preference(group.context).apply {
-          key = "pref_menu_add_row_${command.value}"
+          key = "$ROW_KEY_PREFIX${command.value}"
           isPersistent = false
           isIconSpaceReserved = false
           title = if (inGroup) command.labelInGroup else command.label
@@ -548,6 +573,9 @@ abstract class AddCommandFragment : NotificationCodeFragment(R.string.edge_menu_
   private companion object {
     /** The start of the keys of the categories, which the state of each is kept under. */
     const val CATEGORY_KEY_PREFIX = "pref_menu_add_"
+
+    /** The start of the keys of the commands' rows. */
+    const val ROW_KEY_PREFIX = "pref_menu_add_row_"
   }
 }
 

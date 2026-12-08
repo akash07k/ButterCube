@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1.5cm</string>
   <string name="value_single_tap_distance_20mm">2cm</string>
   <string name="title_pref_single_tap_within_tap_time">탭 사이의 시간 내에서만 한 번 탭</string>
-  <string name="message_focus_delay_single_tap">%1$s(으)로 설정하면 \'한 번 탭하여 활성화\'가 사용 설정됩니다. 포커스가 설정된 항목이나 그 근처를 탭하면 두 번 탭하기 명령이 실행됩니다.</string>
   <string name="pref_verbosity_title">상세 출력</string>
   <string name="pref_punctuation_title">구두점 및 기호 소리 내어 읽기</string>
   <string name="title_pref_category_manage_focus_indicator">초점 표시</string>
@@ -1561,7 +1560,6 @@
     <string name="value_audio_output_device_wired_headphones">유선 헤드폰</string>
     <string name="value_audio_output_device_usb_headset">USB 헤드셋</string>
     <string name="value_audio_output_device_usb_device">USB 오디오 장치</string>
-    <string name="title_pref_speaker_devices">이 기기 연결 시 휴대전화 스피커 사용</string>
     <string name="summary_pref_speaker_devices_none">없음</string>
     <string name="summary_pref_speaker_devices_no_devices">아직 Bluetooth 또는 유선 기기가 연결되지 않았습니다.</string>
     <string name="pref_reduce_window_delay_summary">애니메이션이 꺼져 있으면 SandFly가 새 화면을 더 빠르게 읽습니다. 이 설정은 휴대전화 전체의 애니메이션을 끕니다.</string>
@@ -2862,8 +2860,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, 수정됨</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, 수정 취소됨</string>
     <string name="word_suggestions_hint">위나 아래로 스와이프하여 선택한 다음 두 번 탭하여 입력합니다</string>
-    <string name="title_pref_cyrillic_text_recognition">키릴 문자 텍스트 인식</string>
-    <string name="cyrillic_text_model_missing"><xliff:g id="language" example="Russian">%1$s</xliff:g> 텍스트 인식 모델이 없습니다. 이미지 및 화면 설명, 키릴 문자 텍스트 인식에서 다운로드하세요.</string>
     <string name="cyrillic_text_model_error_http">다운로드 서버가 요청을 수락하지 않았습니다. 나중에 다시 시도하세요.</string>
     <string name="title_pref_announce_caller">발신자 알림</string>
     <string name="announce_caller_once">한 번</string>

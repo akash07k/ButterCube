@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">Sentimita 1.5</string>
   <string name="value_single_tap_distance_20mm">Sentimita 2</string>
   <string name="title_pref_single_tap_within_tap_time">Kugusa mara moja tu ndani ya muda kati ya kugusa</string>
-  <string name="message_focus_delay_single_tap">Ukichagua %1$s, “Gusa mara moja ili uanze kutumia” huwashwa: kugusa kipengee unacholenga au karibu nacho hutekeleza amri ya kugusa mara mbili.</string>
   <string name="pref_verbosity_title">Maneno mengi</string>
   <string name="pref_punctuation_title">Tamka uakifishaji na ishara</string>
   <string name="title_pref_category_manage_focus_indicator">Kiashiria cha umakini</string>
@@ -1561,7 +1560,6 @@
     <string name="value_audio_output_device_wired_headphones">Vipokea sauti vinavyobanwa kichwani vyenye waya</string>
     <string name="value_audio_output_device_usb_headset">Vifaa vya sauti vya USB</string>
     <string name="value_audio_output_device_usb_device">Kifaa cha sauti cha USB</string>
-    <string name="title_pref_speaker_devices">Spika ya simu vifaa hivi vikiunganishwa</string>
     <string name="summary_pref_speaker_devices_none">Hamna</string>
     <string name="summary_pref_speaker_devices_no_devices">Bado hakuna vifaa vya Bluetooth au vya waya vilivyounganishwa</string>
     <string name="pref_reduce_window_delay_summary">SandFly husoma skrini mpya haraka wakati uhuishaji umezimwa. Hii huzima uhuishaji kwa simu nzima.</string>
@@ -2869,8 +2867,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, imesahihishwa</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, masahihisho yametenduliwa</string>
     <string name="word_suggestions_hint">Telezesha kidole juu au chini ili uchague, kisha gusa mara mbili ili uandike</string>
-    <string name="title_pref_cyrillic_text_recognition">Utambuzi wa maandishi ya Kisirili</string>
-    <string name="cyrillic_text_model_missing">Hakuna modeli ya utambuzi wa maandishi ya <xliff:g id="language" example="Russian">%1$s</xliff:g>. Ipakue katika Maelezo ya picha na skrini, Utambuzi wa maandishi ya Kisirili.</string>
     <string name="cyrillic_text_model_error_http">Seva ya upakuaji haikukubali ombi. Jaribu tena baadaye.</string>
     <string name="title_pref_announce_caller">Tangaza anayepiga simu</string>
     <string name="announce_caller_once">Mara moja</string>

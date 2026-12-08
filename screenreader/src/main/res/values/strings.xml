@@ -678,6 +678,10 @@
     <string name="message_reset_speech_settings" formatted="false">This sets the speech rate, pitch and volume to 100% and the voice in use to SandFly default.</string>
     <!-- Spoken after Reset speech settings. -->
     <string name="speech_settings_reset">Speech settings reset</string>
+    <!-- Title of the screen, in Speech, with the speech engine, rate, pitch and volume used after the device starts, until the user unlocks it for the first time. -->
+    <string name="title_pref_before_unlock_speech">Before first unlock</string>
+    <!-- Choice in the lists of the Before first unlock screen: use the setting of the same name on the Speech screen. The argument is the name of that setting, such as "Speech rate". -->
+    <string name="value_same_as_setting">Same as <xliff:g id="setting" example="Speech rate">%1$s</xliff:g></string>
     <!-- Title of a setting, in Speech, that chooses the voice profile that the result of a command (such as battery level and status) and of a text edit (paste, cut, copy) is said with. -->
     <string name="title_pref_command_feedback_voice">Voice for command feedback and text editing</string>
     <!-- Title of a switch, in Speech, that is available while a voice profile is chosen for command feedback. On: the feedback is said over the speech of SandFly. Off: it waits for it. -->
@@ -1206,8 +1210,8 @@
     <string name="title_pref_double_tap_after_swipe">Double-tap after a swipe</string>
     <!-- Title of the setting for how long after a swipe a tap waits for a possible second tap, with "Double-tap after a swipe". Its choices are "Off" (no time limit), "1 second", "2 seconds" and so on. -->
     <string name="title_pref_double_tap_after_swipe_time">Stop waiting for a double-tap after</string>
-    <!-- Shown when the user chooses a Focus delay shorter than 0.1 seconds. %1$s is the chosen delay, such as "0.05 seconds" or "No delay (0.01 seconds)". "Single-tap to activate" is the setting's title. -->
-    <string name="message_focus_delay_single_tap">With %1$s, Single-tap to activate turns on: a tap on or near the focused item runs the double-tap command.</string>
+    <!-- Shown when the user chooses a Focus delay shorter than 0.1 seconds. %1$s is the chosen delay, such as "0.05 seconds" or "No delay (0.01 seconds)". "Single-tap to activate" and "Double-tap after a swipe" are the settings' titles. -->
+    <string name="message_focus_delay_single_tap_after_swipe">With %1$s, Single-tap to activate and Double-tap after a swipe turn on: a tap on or near the focused item runs the double-tap command, and so does a double-tap anywhere after a swipe. Two quick taps elsewhere are two taps.</string>
     <!-- Label for the button to launch an activity for managing TalkBack's verbosity. [CHAR LIMIT=40] -->
     <string name="pref_verbosity_title">Verbosity</string>
     <!--
@@ -2382,8 +2386,10 @@
       Description: Fallback name for USB audio device. [CHAR LIMIT=30]
     -->
     <string name="value_audio_output_device_usb_device">USB audio device</string>
-    <!-- Title of the setting that lists the Bluetooth, wired and USB outputs, such as a Bluetooth speaker, that move SandFly's audio to the phone speaker while they are connected. [CHAR LIMIT=NONE] -->
-    <string name="title_pref_speaker_devices">Phone speaker with these devices</string>
+    <!-- Title of the setting that lists the Bluetooth, wired and USB outputs, such as a Bluetooth speaker, that move SandFly's audio to another output, the phone speaker by default, while they are connected. [CHAR LIMIT=NONE] -->
+    <string name="title_pref_speaker_devices_change">Change output with these devices</string>
+    <!-- Title of the setting that chooses the output SandFly's audio moves to while an output checked in "Change output with these devices" is connected: Phone speaker, Wired headphones or another connected output. [CHAR LIMIT=NONE] -->
+    <string name="title_pref_speaker_devices_output">Output with these devices</string>
     <!-- Summary of the phone speaker devices setting when no output is chosen. [CHAR LIMIT=NONE] -->
     <string name="summary_pref_speaker_devices_none">None</string>
     <!-- Summary of the phone speaker devices setting before any Bluetooth, wired or USB output has been connected, so there is nothing to choose. [CHAR LIMIT=NONE] -->
@@ -3492,6 +3498,11 @@
     <plurals name="clipboard_history_search_results">
         <item quantity="one"><xliff:g id="count" example="1">%d</xliff:g> text</item>
         <item quantity="other"><xliff:g id="count" example="12">%d</xliff:g> texts</item>
+    </plurals>
+    <!-- Spoken after the search field of a settings screen lists the settings, gestures or keyboard shortcuts found. [CHAR_LIMIT=NONE] -->
+    <plurals name="settings_search_results">
+        <item quantity="one"><xliff:g id="count" example="1">%d</xliff:g> result</item>
+        <item quantity="other"><xliff:g id="count" example="12">%d</xliff:g> results</item>
     </plurals>
     <!-- Title of the screen and command listing the texts SandFly spoke lately, newest first. [CHAR_LIMIT=40] -->
     <string name="title_speech_history">Speech history</string>
@@ -4831,6 +4842,12 @@
     <string name="title_pref_edge_menu_bottom_switch">Use the bottom edge as a menu</string>
     <!-- Title of the switch, on the screen of an edge menu, that makes the menu go in from the edge: one finger slides in from that edge toward the middle of the screen, instead of sliding along the edge. [CHAR LIMIT=NONE]-->
     <string name="title_pref_edge_menu_horizontal">Slide in from the edge</string>
+    <!-- Title of the switch, on the screen of the left or right edge menu, that splits the menu into a top half and a bottom half of the edge, each with its own commands. [CHAR LIMIT=NONE]-->
+    <string name="title_pref_edge_menu_halves">Split into top and bottom halves</string>
+    <!-- Title of the list of commands of the top half of a left or right edge menu split into halves, and the name of that half in the list of edge menus to add a command to. [CHAR LIMIT=NONE]-->
+    <string name="edge_menu_top_half">Top half</string>
+    <!-- Title of the list of commands of the bottom half of a left or right edge menu split into halves, and the name of that half in the list of edge menus to add a command to. [CHAR LIMIT=NONE]-->
+    <string name="edge_menu_bottom_half">Bottom half</string>
     <!-- Button that adds a command at the end of an edge menu. [CHAR LIMIT=NONE]-->
     <string name="edge_menu_add_command">Add command</string>
     <!-- Button on the screen of a command that adds it to an edge menu, and the title of the list of edge menus to choose from. [CHAR LIMIT=NONE]-->
@@ -5156,6 +5173,8 @@
     <string name="title_pref_sandfly_keyboard_autocorrect">Auto-correct</string>
     <!-- Typing > Physical keyboard: with the SandFly keyboard, Up and Down go through corrections and longer words for the word being typed. Also the name of the reading control. -->
     <string name="title_pref_sandfly_keyboard_suggestions">Word suggestions</string>
+    <!-- Typing > Physical keyboard: with the SandFly keyboard, after a word and a space, the word suggestion commands go through the words most likely to come next. -->
+    <string name="title_pref_sandfly_keyboard_next_words">Next word suggestions</string>
     <!-- Typing > Physical keyboard: when the SandFly keyboard says the correction Space would type, or the first word suggestion, while a word is typed: right after each key, after typing pauses for a time, or never. The values other than Off and Immediately are the pause, such as "0.5 seconds". -->
     <string name="title_pref_sandfly_keyboard_suggestion_pause">Speak suggestion</string>
     <!-- Speak suggestion: never. -->
@@ -5363,6 +5382,12 @@
     <string name="action_move_up">Move up</string>
     <!-- Settings lists that can be reordered: accessibility action that moves an item later. [CHAR LIMIT=30] -->
     <string name="action_move_down">Move down</string>
+    <!-- Settings lists that can be reordered: accessibility action that moves an item to the first place. [CHAR LIMIT=30] -->
+    <string name="action_move_to_top">Move to top</string>
+    <!-- Settings lists that can be reordered: accessibility action that moves an item to the last place. [CHAR LIMIT=30] -->
+    <string name="action_move_to_bottom">Move to bottom</string>
+    <!-- Settings lists that can be reordered: accessibility action that opens the list of the other items, and moves the item right before the one chosen; also the title of that list. [CHAR LIMIT=30] -->
+    <string name="action_move_before">Move before…</string>
     <!-- Settings lists that can be reordered: spoken after an item moves. [CHAR LIMIT=NONE] -->
     <string name="template_list_position">Position <xliff:g id="position" example="2">%1$d</xliff:g> of <xliff:g id="count" example="3">%2$d</xliff:g></string>
     <!-- Order of item details settings: spoken when the user starts dragging a detail. The position is template_list_position. [CHAR LIMIT=NONE] -->
@@ -7081,7 +7106,7 @@
   </string-array>
   <!-- Dictation setting: how speech is turned into text. [CHAR_LIMIT=NONE] -->
   <string name="title_pref_dictation_recognition">Speech recognition</string>
-  <!-- Speech recognition choice: Google on-device speech recognition, then Rambler for languages it supports, then GigaAM for Russian, then Whisper, then Android speech recognition. [CHAR_LIMIT=NONE] -->
+  <!-- Speech recognition choice: Google on-device speech recognition, then Rambler for languages it supports, then GigaAM for Russian, then Parakeet for its languages, then Whisper, then Android speech recognition. [CHAR_LIMIT=NONE] -->
   <string name="dictation_recognition_automatic">Automatic</string>
   <!-- Speech recognition choice: Google's speech recognition that runs on the phone, from the Speech Recognition & Synthesis app. [CHAR_LIMIT=NONE] -->
   <string name="dictation_recognition_google">Google on-device speech recognition</string>
@@ -7103,6 +7128,12 @@
   <string name="dictation_gigaam_needs_model">GigaAM, needs a downloaded model</string>
   <!-- Dictation settings category listing the GigaAM speech recognition models for Russian that can be downloaded. GigaAM is a product name. [CHAR_LIMIT=NONE] -->
   <string name="title_pref_gigaam_models">GigaAM models (Russian)</string>
+  <!-- Speech recognition choice: Parakeet speech recognition on the phone, which recognizes 25 European languages and finds the spoken one itself. Parakeet is a product name. [CHAR_LIMIT=NONE] -->
+  <string name="dictation_recognition_parakeet">Parakeet (25 languages)</string>
+  <!-- Summary of Speech recognition when Parakeet is chosen but no Parakeet model is downloaded. Parakeet is a product name. [CHAR_LIMIT=NONE] -->
+  <string name="dictation_parakeet_needs_model">Parakeet, needs a downloaded model</string>
+  <!-- Dictation settings category listing the Parakeet speech recognition models that can be downloaded, which recognize 25 European languages. Parakeet is a product name. [CHAR_LIMIT=NONE] -->
+  <string name="title_pref_parakeet_models">Parakeet models (25 languages)</string>
   <!-- Dictation settings category listing the Whisper speech recognition models that can be downloaded. Whisper is a product name. [CHAR_LIMIT=NONE] -->
   <!-- Setting: a Whisper model file in whisper.cpp's format that the user chooses on the phone, for dictation. -->
   <string name="title_pref_whisper_custom_model">Model file</string>
@@ -7334,11 +7365,11 @@
     <string name="deprecated_api_title"><xliff:g id="app" example="Example Game">%1$s</xliff:g> uses deprecated SandFly API names</string>
     <!-- One line of that notification for each deprecated name the app used: the deprecated name, then the name to use instead. [CHAR LIMIT=NONE] -->
     <string name="deprecated_api_replace">Replace <xliff:g id="deprecated_name" example="fyi.quin.backtalk.action.SPEAK">%1$s</xliff:g> with <xliff:g id="name" example="io.github.aaron_gh.sandfly.action.SPEAK">%2$s</xliff:g>.</string>
-  <!-- Image and screen descriptions settings: title of the screen that lists the languages written in Cyrillic, such as Russian and Ukrainian, whose text recognition models can be downloaded and deleted there. [CHAR LIMIT=NONE] -->
-  <string name="title_pref_cyrillic_text_recognition">Cyrillic text recognition</string>
-  <!-- Spoken once after SandFly starts, when text in an image or on the screen is recognized for a language written in Cyrillic whose text recognition model isn't downloaded, so only Latin letters are read. The language's name, such as Russian, is filled in. "Image and screen descriptions" and "Cyrillic text recognition" are the titles of the settings screens where the model is downloaded. [CHAR LIMIT=NONE] -->
-  <string name="cyrillic_text_model_missing">No text recognition model for <xliff:g id="language" example="Russian">%1$s</xliff:g>. Download it in Image and screen descriptions, Cyrillic text recognition.</string>
-  <!-- Cyrillic text recognition settings: shown under a language when the server that has the text recognition models refused the download. [CHAR LIMIT=NONE] -->
+  <!-- Image and screen descriptions settings: title of the screen that lists the languages, such as Russian, Arabic, Hebrew, Greek and Thai, whose text recognition models can be downloaded and deleted there. [CHAR LIMIT=NONE] -->
+  <string name="title_pref_text_recognition_models">Text recognition models</string>
+  <!-- Spoken once after SandFly starts, when text in an image or on the screen is recognized for a language, such as Russian or Arabic, whose text recognition model isn't downloaded, so only Latin letters are read. The language's name is filled in. "Image and screen descriptions" and "Text recognition models" are the titles of the settings screens where the model is downloaded. [CHAR LIMIT=NONE] -->
+  <string name="text_recognition_model_missing">No text recognition model for <xliff:g id="language" example="Arabic">%1$s</xliff:g>. Download it in Image and screen descriptions, Text recognition models.</string>
+  <!-- Text recognition models settings: shown under a language when the server that has the text recognition models refused the download. [CHAR LIMIT=NONE] -->
   <string name="cyrillic_text_model_error_http">The download server did not accept the request. Try again later.</string>
   <!-- Heading on the Voice commands settings screen of the voice commands said that SandFly didn't understand 3 times, each of which can be made a custom voice command. [CHAR LIMIT=40] -->
   <string name="voice_phrases_not_understood">Phrases not understood</string>

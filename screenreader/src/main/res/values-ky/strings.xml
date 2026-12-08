@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1,5 см</string>
   <string name="value_single_tap_distance_20mm">2 см</string>
   <string name="title_pref_single_tap_within_tap_time">Бир жолу таптоо басуу ортосундагы убакыт ичинде гана</string>
-  <string name="message_focus_delay_single_tap">%1$s тандалганда «Иштетүү үчүн бир жолу басуу» күйөт: тандалган нерсени же анын жанын таптоо эки жолу таптоо буйругун аткарат.</string>
   <string name="pref_verbosity_title">Кепти дааналатуу</string>
   <string name="pref_punctuation_title">Тыныш белгилери менен символдор айтылат</string>
   <string name="title_pref_category_manage_focus_indicator">Фокус көрсөткүчү</string>
@@ -1561,7 +1560,6 @@
     <string name="value_audio_output_device_wired_headphones">Зымдуу кулакчындар</string>
     <string name="value_audio_output_device_usb_headset">USB гарнитура</string>
     <string name="value_audio_output_device_usb_device">USB аудио түзмөк</string>
-    <string name="title_pref_speaker_devices">Бул түзмөктөр менен телефон динамиги</string>
     <string name="summary_pref_speaker_devices_none">Жок</string>
     <string name="summary_pref_speaker_devices_no_devices">Азырынча Bluetooth же зымдуу түзмөктөр туташа элек</string>
     <string name="pref_reduce_window_delay_summary">SandFly анимациялар өчүк болгондо жаңы экрандарды тезирээк окуйт. Бул бүт телефон үчүн анимацияларды өчүрөт.</string>
@@ -2869,8 +2867,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, оңдолду</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, оңдоо жокко чыгарылды</string>
     <string name="word_suggestions_hint">Тандоо үчүн өйдө же ылдый сүрүңүз, андан соң терүү үчүн эки жолу таптаңыз</string>
-    <string name="title_pref_cyrillic_text_recognition">Кириллица текстин таануу</string>
-    <string name="cyrillic_text_model_missing"><xliff:g id="language" example="Russian">%1$s</xliff:g> тили үчүн текстти таануу модели жок. Аны Сүрөт жана экран сүрөттөмөлөрү, Кириллица текстин таануу бөлүмүнөн жүктөп алыңыз.</string>
     <string name="cyrillic_text_model_error_http">Жүктөө сервери сурамды кабыл албады. Кийинчерээк кайра аракет кылыңыз.</string>
     <string name="title_pref_announce_caller">Чалуучуну айтуу</string>
     <string name="announce_caller_once">Бир жолу</string>

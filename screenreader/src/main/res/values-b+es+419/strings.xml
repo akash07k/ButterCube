@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1.5 cm</string>
   <string name="value_single_tap_distance_20mm">2 cm</string>
   <string name="title_pref_single_tap_within_tap_time">Presionar una vez solo dentro del tiempo entre toques</string>
-  <string name="message_focus_delay_single_tap">Con %1$s, se activa “Presionar una vez para activar”: presionar el elemento destacado o cerca de él ejecuta el comando de presionar dos veces.</string>
   <string name="pref_verbosity_title">Verbosidad</string>
   <string name="pref_punctuation_title">Leer signos de puntuación y símbolos</string>
   <string name="title_pref_category_manage_focus_indicator">Indicador de enfoque</string>
@@ -1459,7 +1458,6 @@
     <string name="value_audio_output_device_wired_headphones">Auriculares con cable</string>
     <string name="value_audio_output_device_usb_headset">Auriculares con micrófono USB</string>
     <string name="value_audio_output_device_usb_device">Dispositivo de audio USB</string>
-    <string name="title_pref_speaker_devices">Altavoz del teléfono con estos dispositivos</string>
     <string name="summary_pref_speaker_devices_none">Ninguno</string>
     <string name="summary_pref_speaker_devices_no_devices">Aún no se conectó ningún dispositivo Bluetooth o con cable</string>
     <string name="pref_reduce_window_delay_summary">SandFly lee las pantallas nuevas más rápido cuando las animaciones están desactivadas. Esto desactiva las animaciones en todo el teléfono.</string>
@@ -2879,8 +2877,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, corregido</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, corrección deshecha</string>
     <string name="word_suggestions_hint">Desliza hacia arriba o abajo para elegir y toca dos veces para escribir</string>
-    <string name="title_pref_cyrillic_text_recognition">Reconocimiento de texto cirílico</string>
-    <string name="cyrillic_text_model_missing">No hay un modelo de reconocimiento de texto para <xliff:g id="language" example="Russian">%1$s</xliff:g>. Descárgalo en Descripciones de imagen y pantalla, Reconocimiento de texto cirílico.</string>
     <string name="cyrillic_text_model_error_http">El servidor de descarga no aceptó la solicitud. Vuelve a intentarlo más tarde.</string>
     <string name="title_pref_announce_caller">Anunciar quién llama</string>
     <string name="announce_caller_once">Una vez</string>

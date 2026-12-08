@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1.5 ସେ.ମି.</string>
   <string name="value_single_tap_distance_20mm">2 ସେ.ମି.</string>
   <string name="title_pref_single_tap_within_tap_time">କେବଳ ଟାପ ମଧ୍ୟରେ ସମୟ ଭିତରେ ଗୋଟିଏ ଥର-ଟାପ</string>
-  <string name="message_focus_delay_single_tap">%1$s ବାଛିଲେ “ସକ୍ରିୟ କରିବାକୁ ଗୋଟିଏ ଥର-ଟାପ କରନ୍ତୁ” ଚାଲୁ ହୁଏ: ଫୋକସ କରାଯାଇଥିବା ଆଇଟମ ଉପରେ କିମ୍ବା ତାହା ନିକଟରେ ଏକ ଟାପ ଦୁଇଥର-ଟାପର କମାଣ୍ଡ୍ ଚଲାଏ।</string>
   <string name="pref_verbosity_title">ଭର୍ବୋସିଟି</string>
   <string name="pref_punctuation_title">ବିରାମ ଚିହ୍ନ ଏବଂ ପ୍ରତୀକ କୁହନ୍ତୁ</string>
   <string name="title_pref_category_manage_focus_indicator">ଫୋକସ୍ ସୂଚକ</string>
@@ -1560,7 +1559,6 @@
     <string name="value_audio_output_device_wired_headphones">ତାରଯୁକ୍ତ ହେଡଫୋନ୍</string>
     <string name="value_audio_output_device_usb_headset">USB ହେଡସେଟ୍</string>
     <string name="value_audio_output_device_usb_device">USB ଅଡିଓ ଉପକରଣ</string>
-    <string name="title_pref_speaker_devices">ଏହି ଉପକରଣଗୁଡ଼ିକ ସହିତ ଫୋନ୍ ସ୍ପିକର</string>
     <string name="summary_pref_speaker_devices_none">କିଛି ନାହିଁ</string>
     <string name="summary_pref_speaker_devices_no_devices">କୌଣସି Bluetooth କିମ୍ବା ତାରଯୁକ୍ତ ଉପକରଣଗୁଡ଼ିକ ଏପର୍ଯ୍ୟନ୍ତ ସଂଯୁକ୍ତ ନୁହେଁ</string>
     <string name="pref_reduce_window_delay_summary">ଆନିମେସନ୍ ବନ୍ଦ ଥିଲେ SandFly ନୂଆ ସ୍କ୍ରିନ୍‌ଗୁଡ଼ିକୁ ଶୀଘ୍ର ପଢ଼େ। ଏହା ପୁରା ଫୋନ୍ ପାଇଁ ଆନିମେସନ୍ ବନ୍ଦ କରେ।</string>
@@ -2868,8 +2866,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, ସଂଶୋଧିତ</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, ସଂଶୋଧନ ଅନଡୁ ହେଲା</string>
     <string name="word_suggestions_hint">ବାଛିବାକୁ ଉପରକୁ କିମ୍ବା ତଳକୁ ସ୍ୱାଇପ କରନ୍ତୁ, ତାପରେ ଟାଇପ କରିବାକୁ ଦୁଇଥର ଟ୍ୟାପ କରନ୍ତୁ</string>
-    <string name="title_pref_cyrillic_text_recognition">ସିରିଲିକ ଟେକ୍ସଟ ଚିହ୍ନଟ</string>
-    <string name="cyrillic_text_model_missing"><xliff:g id="language" example="Russian">%1$s</xliff:g> ପାଇଁ ଟେକ୍ସଟ ଚିହ୍ନଟ ମଡେଲ ନାହିଁ। ଇମେଜ ଓ ସ୍କ୍ରିନ ବର୍ଣ୍ଣନା, ସିରିଲିକ ଟେକ୍ସଟ ଚିହ୍ନଟରେ ଏହାକୁ ଡାଉନଲୋଡ କରନ୍ତୁ।</string>
     <string name="cyrillic_text_model_error_http">ଡାଉନଲୋଡ ସର୍ଭର ଅନୁରୋଧ ଗ୍ରହଣ କଲା ନାହିଁ। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।</string>
     <string name="title_pref_announce_caller">କଲ କରୁଥିବା ବ୍ୟକ୍ତିଙ୍କୁ ଘୋଷଣା କରନ୍ତୁ</string>
     <string name="announce_caller_once">ଥରେ</string>

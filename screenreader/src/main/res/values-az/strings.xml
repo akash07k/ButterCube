@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1,5 sm</string>
   <string name="value_single_tap_distance_20mm">2 sm</string>
   <string name="title_pref_single_tap_within_tap_time">Bir dəfə toxunma yalnız toxunuşlar arasındakı vaxt ərzində</string>
-  <string name="message_focus_delay_single_tap">%1$s seçildikdə “Aktivləşdirmək üçün bir dəfə toxunun” aktiv olur: fokuslanmış elementə və ya onun yaxınlığına toxunuş iki dəfə toxunma əmrini icra edir.</string>
   <string name="pref_verbosity_title">Söz yığını</string>
   <string name="pref_punctuation_title">Punktuasiya və simvolları səsləndirin</string>
   <string name="title_pref_category_manage_focus_indicator">Fokus göstəricisi</string>
@@ -1458,7 +1457,6 @@
     <string name="value_audio_output_device_wired_headphones">Naqilli qulaqlıq</string>
     <string name="value_audio_output_device_usb_headset">USB qulaqlıq-mikrofon</string>
     <string name="value_audio_output_device_usb_device">USB audio cihazı</string>
-    <string name="title_pref_speaker_devices">Bu cihazlarla telefon dinamiki</string>
     <string name="summary_pref_speaker_devices_none">Yoxdur</string>
     <string name="summary_pref_speaker_devices_no_devices">Hələ Bluetooth və ya naqilli cihaz qoşulmayıb</string>
     <string name="pref_reduce_window_delay_summary">Animasiyalar deaktiv olduqda SandFly yeni ekranları daha tez oxuyur. Bu, bütün telefon üçün animasiyaları deaktiv edir.</string>
@@ -2870,8 +2868,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, düzəldildi</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, düzəliş geri alındı</string>
     <string name="word_suggestions_hint">Seçmək üçün yuxarı və ya aşağı sürüşdürün, sonra yazmaq üçün iki dəfə toxunun</string>
-    <string name="title_pref_cyrillic_text_recognition">Kiril mətninin tanınması</string>
-    <string name="cyrillic_text_model_missing"><xliff:g id="language" example="Russian">%1$s</xliff:g> üçün mətn tanıma modeli yoxdur. Onu Şəkil və ekran təsvirləri, Kiril mətninin tanınması bölməsində endirin.</string>
     <string name="cyrillic_text_model_error_http">Endirmə serveri sorğunu qəbul etmədi. Sonra yenidən cəhd edin.</string>
     <string name="title_pref_announce_caller">Zəng edəni elan edin</string>
     <string name="announce_caller_once">Bir dəfə</string>

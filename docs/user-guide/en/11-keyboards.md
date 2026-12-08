@@ -91,7 +91,7 @@ These aren't available on watches. For uploads and installs, see [](#profiles-it
 
 **Keyboard shortcuts** in SandFly settings has:
 
-- **Search**: finds a command or an arrow key by its name or its keys, and opens its shortcut.
+- **Search**: a field that stays at the top while the list scrolls. As you type, it lists the commands and arrow keys that have each word you typed in their names or their keys, in place of the screen's list, and SandFly says how many it found. Choosing one opens its shortcut. Clear the field to see the screen's list again. See [](#getting-started-search).
 - **Keymap**: **Choose a keymap**, **Choose SandFly key**, **Reset the keymap**, **View system keyboard shortcuts**, **New keymap**, **Export to file**, **Upload to the SandFly directory**, **SandFly directory**, **Import from file**, and for keymaps that you made, **Rename keymap** and **Delete keymap**. **View system keyboard shortcuts** opens the list of the keyboard shortcuts of Android and the app in use.
 - **Keyboard shortcuts in apps**: shortcuts that run other commands in one app. See [](#keyboards-app-shortcuts).
 - **Ctrl in apps**: the apps that get Ctrl. See [](#keyboards-ctrl-in-apps).
@@ -145,7 +145,7 @@ Controls whose keys move within them, such as a slider, and in web content a rad
 ### Change a keyboard shortcut {#keyboards-change-shortcut}
 
 1. In SandFly settings, open **Keyboard shortcuts**.
-2. Open the category of the command, or select **Search** and type its name.
+2. Open the category of the command, or type its name in the **Search** field.
 3. Select the command.
 4. Press the new keys.
 5. Press Enter, or select **Save**.
@@ -205,7 +205,7 @@ The same screen has the gestures of each app. For gestures in apps, see [](#gest
 
 **Show keyboard shortcuts list** opens a list of every command and its shortcut, which you can search. Its default shortcut is SandFly key + Shift + / in the SandFly, VoiceOver, NVDA, JAWS and Orca keymaps, SandFly key + Q in the keyboard phone and BlackBerry keymaps, and Q in the keyboard phone single-key and one-handed keymaps.
 
-**Keyboard shortcuts** > **Search** finds a command by its name or keys in settings. For the default shortcuts of every keymap, see [](#appendix-keyboard-shortcuts).
+The **Search** field of **Keyboard shortcuts** finds a command by its name or keys in settings. For the default shortcuts of every keymap, see [](#appendix-keyboard-shortcuts).
 
 ### Keyboard practice {#keyboards-practice}
 
@@ -438,7 +438,7 @@ With Sym as the SandFly key, the symbol layer of the keyboard isn't available fr
 - **Double space types a period**: with the SandFly keyboard, Space pressed twice after a word types a period and a space. Off by default.
 - **Braille input**, **Braille key presses** and **Braille keys**: with the SandFly keyboard, six keys type braille cells. **Braille input** is off by default. See [](#keyboards-braille-input).
 - **UEB contractions** and **Abbreviations**: with the SandFly keyboard, Space or Enter after an abbreviation types the text it stands for, such as today for td. **UEB contractions** is off by default. See [](#keyboards-abbreviations).
-- **Auto-correct**, **Word suggestions**, **Speak suggestion**, **Enter types the spoken suggestion**, **Word list language** and **Delete learned words**: corrections and suggestions for the word being typed with the SandFly keyboard. **Auto-correct** and **Word suggestions** are off by default. See [](#keyboards-word-suggestions).
+- **Auto-correct**, **Word suggestions**, **Next word suggestions**, **Speak suggestion**, **Enter types the spoken suggestion**, **Word list language** and **Delete learned words**: corrections and suggestions for the word being typed with the SandFly keyboard, and the words likely to come next. **Auto-correct**, **Word suggestions** and **Next word suggestions** are off by default. See [](#keyboards-word-suggestions).
 - **Keyboard languages**: the languages that Ctrl + Space switches between with the SandFly keyboard. None by default. See [](#keyboards-languages).
 - **Speak password characters**: with the SandFly keyboard, in password fields, SandFly says each character typed, deleted or passed over instead of "bullet". Off by default. See [](#keyboards-passwords).
 - **Android physical keyboard settings**: opens the physical keyboard settings of Android, such as the keyboard layout.
@@ -564,6 +564,7 @@ The SandFly keyboard can correct the word you type and suggest words for it. Bot
 
 - **Auto-correct**: when you type Space, punctuation or Enter after a misspelled word, the correction goes in its place, and SandFly says it, such as "receive, corrected". Words that start with a capital in the middle of a sentence, words with capitals after the first letter, and words typed in capitals are left as typed. Words spelled right, such as gestures and swipes, are left as typed. English i, im and dont become I, I'm and don't.
 - **Word suggestions**: while you type a word, Up Arrow and Down Arrow go through corrections and longer words that start with what you typed, such as "keyboard, 1 of 8" for "keyb". On the Zinwa Q25, the trackpad sends these keys. Enter, or a trackpad click, types the suggestion with a space; Space or punctuation types it followed by that character. Back or Escape closes the list and keeps the word as typed. Any other key closes the list and does what it does, so Backspace deletes a letter and a letter types. While no word is being typed, after Space, punctuation or a cursor move, Up Arrow and Down Arrow move in the text as before.
+- **Next word suggestions**: after a word and a space, or at the start of a sentence, the commands **Next word suggestion**, **Previous word suggestion** and **Type word suggestion**, and the **Word suggestions** reading control, go through the words most likely to come next, such as "you" after "thank". **Type word suggestion** types the word with a space. Up Arrow and Down Arrow still move in the text there. It applies while **Word suggestions** is on, and needs the context model of the language, which comes with the downloaded dictionary: set **Typing** > **Spelling** > **Spell checker** to **Downloaded dictionary** and choose **Download dictionary**. The context model stays after you choose another spell checker. Without it, SandFly says "No suggestions".
 
 **Speak suggestion**: while you type a word, the keyboard says, at a lower pitch, the correction that Space would type, such as "receive, correction", or else the first word suggestion, such as "keyboard" for "keyboa". Type on to keep the word, press Down Arrow for other suggestions, or Space to take the correction. The next key stops it. Choose when it is said:
 
@@ -586,6 +587,8 @@ Words you type and choose rank higher in suggestions. These learned words, and t
 **Typing** > **Spelling** has the spell checker settings, which apply to the SandFly keyboard, proofreading, the braille keyboard and the handwriting keyboard, with or without a physical keyboard. **Spell checker** sets what decides whether a word is spelled right: **Android spell checker**, the default, which is the spell checker chosen in Android's settings, such as Gboard's; **Downloaded dictionary**, a Hunspell dictionary of 0.5 to 9 MB that you download in SandFly; or **Off**, where only the word list decides. Most Android spell checkers accept every word typed with another keyboard: Gboard's checks only while Gboard is the current keyboard, and Samsung's accepts every word. SandFly checks this with a made-up word and doesn't use such a checker; the word list decides instead. **Spell checker language** sets the language checked: **Word list language**, the default, or one of the word list languages, such as English (UK) on a phone set to English (US). With **Downloaded dictionary**, choose **Download dictionary**, which shows the language and size before it downloads; until then, spelling isn't checked. With the dictionary comes a context model of the language, 1 to 2 MB, which ranks corrections by the word before them, whichever spell checker is chosen. **Delete dictionary** deletes both. With **Downloaded dictionary**, the dictionary also finds misspelled words for the **Proofread** reading control, typo hints and the suggestions menu, also in the braille keyboard, and the handwriting keyboard puts a word spelled right first among its readings; otherwise they use Android's spell checker or none, as before. Nothing is downloaded otherwise.
 
 Auto-correct and word suggestions aren't used in password, email address, web address and number fields, nor in fields marked for no suggestions.
+
+The braille keyboard has word suggestions from the same word lists, with a setting of its own; see [](#braille-keyboard-suggestions).
 
 Without arrow keys, use the commands **Next word suggestion**, **Previous word suggestion** and **Type word suggestion**, in the **Text editing** category. They have no default shortcuts: assign them in **Keyboard shortcuts**, where **Only while editing** keeps the keys for typing elsewhere, or assign them to gestures. **Type word suggestion** types the suggestion said last, or the first suggestion for the word typed. With touch, add the **Word suggestions** reading control, in the **Actions for current item** group of **Reading controls**: while a word is typed, swipe up or down to go through the suggestions, and double-tap to type the one SandFly said. It is off by default and needs Android 11 or later.
 

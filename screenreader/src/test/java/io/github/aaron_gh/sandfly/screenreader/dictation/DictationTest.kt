@@ -110,6 +110,75 @@ class DictationTest {
     assertNull(DictationSettings.subtypeLanguage("uk-UA", "uk_UA", "voice", phone))
   }
 
+  @Test
+  fun fieldLanguageLeavesOutKeyboardLanguagesNotInDictationLanguages() {
+    val russian = Locale.forLanguageTag("ru-RU")
+    val english = Locale.US
+    // Without Dictation languages, the keyboard's language.
+    assertEquals(english, DictationSettings.fieldLanguage(english, emptySet(), russian))
+    assertNull(DictationSettings.fieldLanguage(null, emptySet(), russian))
+    // An English keyboard on a Russian phone with Russian only: the phone's language.
+    assertNull(DictationSettings.fieldLanguage(english, setOf("ru"), russian))
+    // A keyboard language among them stays.
+    assertEquals(english, DictationSettings.fieldLanguage(english, setOf("en", "ru"), russian))
+    // Neither the keyboard's nor the phone's language among them: their only one.
+    assertEquals(
+      Locale.forLanguageTag("ru"),
+      DictationSettings.fieldLanguage(null, setOf("ru"), english),
+    )
+    assertEquals(
+      Locale.forLanguageTag("ru"),
+      DictationSettings.fieldLanguage(Locale.GERMANY, setOf("ru"), english),
+    )
+    // Several, none of them the keyboard's or the phone's: the keyboard's, as without them.
+    assertEquals(
+      Locale.GERMANY,
+      DictationSettings.fieldLanguage(Locale.GERMANY, setOf("ru", "uk"), english),
+    )
+    assertNull(DictationSettings.fieldLanguage(null, setOf("ru", "uk"), english))
+    // Codes as Android gives them.
+    assertEquals(
+      Locale.forLanguageTag("iw-IL"),
+      DictationSettings.fieldLanguage(Locale.forLanguageTag("iw-IL"), setOf("he"), english),
+    )
+    assertEquals(
+      Locale.TAIWAN,
+      DictationSettings.fieldLanguage(Locale.TAIWAN, setOf("zh-Hant"), english),
+    )
+  }
+
+  @Test
+  fun whisperDetectsTheLanguageAmongTwoOrMoreDictationLanguages() {
+    // None or one: Whisper is told the language instead.
+    assertEquals(emptyList<String>(), WhisperLanguages.candidates(emptySet()))
+    assertEquals(emptyList<String>(), WhisperLanguages.candidates(setOf("ru")))
+    assertEquals(listOf("en", "ru"), WhisperLanguages.candidates(setOf("ru", "en")))
+    // By Whisper's codes, both kinds of Chinese being one language to it.
+    assertEquals(
+      listOf("he", "jw", "no", "tl", "zh"),
+      WhisperLanguages.candidates(setOf("he", "jv", "no", "fil", "zh-Hans", "zh-Hant")),
+    )
+    assertEquals(emptyList<String>(), WhisperLanguages.candidates(setOf("zh-Hans", "zh-Hant")))
+    assertEquals("he", WhisperLanguages.code(Locale.forLanguageTag("iw-IL")))
+    assertEquals("no", WhisperLanguages.code(Locale.forLanguageTag("nb-NO")))
+  }
+
+  @Test
+  fun whisperTranscribesInTheMostProbableDictationLanguage() {
+    val languages = listOf("en", "ru", "uk")
+    assertEquals(
+      "uk",
+      WhisperLanguages.mostProbable(languages, floatArrayOf(0.05f, 0.30f, 0.41f)),
+    )
+    // A language the model doesn't know, as -1, is never chosen.
+    assertEquals(
+      "en",
+      WhisperLanguages.mostProbable(listOf("en", "yue"), floatArrayOf(0.001f, -1f)),
+    )
+    assertNull(WhisperLanguages.mostProbable(listOf("yue"), floatArrayOf(-1f)))
+    assertNull(WhisperLanguages.mostProbable(languages, floatArrayOf()))
+  }
+
   /** Answers each request with [answer] and keeps the request's headers and body. */
   private class FakeService(private val answer: String) : AutoCloseable {
     var body = ""

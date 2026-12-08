@@ -233,16 +233,17 @@ On phones with a mute key, such as the Zinwa Q25, hold the mute key in a text fi
 
 Go to **Typing** > **Dictation** > **Speech recognition**, and choose one of the following:
 
-- **Automatic**: the default. SandFly uses Google on-device speech recognition when it is installed and has the language of the phone; otherwise Rambler, when there is a Gemini API key and Rambler supports the language; otherwise GigaAM, for Russian when a GigaAM model is downloaded; otherwise Whisper, when a model is downloaded; otherwise Android speech recognition. The screen shows which one is in use, such as "Automatic: Rambler".
+- **Automatic**: the default. SandFly uses Google on-device speech recognition when it is installed and has the language of the phone; otherwise Rambler, when there is a Gemini API key and Rambler supports the language; otherwise GigaAM, for Russian when a GigaAM model is downloaded; otherwise Parakeet, for its languages when a Parakeet model is downloaded; otherwise Whisper, when a model is downloaded; otherwise Android speech recognition. The screen shows which one is in use, such as "Automatic: Rambler".
 - **Google on-device speech recognition**: the recognizer of the Speech Recognition & Synthesis app, with its offline language packs, in the language of the phone. On Android 13 and later, it adds punctuation and capital letters while **Automatic punctuation** is on. When the language of the phone has no language pack, the row **Download** (language) **for on-device recognition** opens the download screen of Speech Recognition & Synthesis.
 - **Rambler (Gemini API)**: the Gemini 3.5 Transcribe model, through the Gemini API key set in AI services. It removes filler words, resolves self-corrections, and formats punctuation, numbers and lists. See [](#descriptions) for the Gemini API key.
 - **Whisper**: recognition on the phone, with a downloaded Whisper model. See [](#typing-whisper-models).
 - **GigaAM (Russian)**: recognition of Russian on the phone, with a downloaded GigaAM model. Dictation in other languages uses the next way in the **Automatic** order. See [](#typing-gigaam-models).
+- **Parakeet (25 languages)**: recognition of 25 European languages on the phone, with a downloaded Parakeet model. Shown only on phones with a 64-bit ARM processor and 6 GB of memory or more. Parakeet detects which of its languages is spoken. It is used when the language of the keyboard or phone is one of its languages; dictation in other languages uses the next way in the **Automatic** order. See [](#typing-parakeet-models).
 - **Android speech recognition**: the speech recognition service chosen in Android settings.
 
-A choice that can't be used falls back to the same order as **Automatic**. Android speech recognition starts again after each pause until you stop dictation, and can play its start sound each time. Google on-device speech recognition, and Android speech recognition when Google's service is the one chosen in Android settings, go on through pauses on Android 13 and later, and start again every five minutes; on earlier versions they start again after each pause. If the recognizer keeps ending at once without any text, dictation stops. If Rambler doesn't respond, the recording is transcribed on the phone: Russian with GigaAM when a GigaAM model is downloaded, otherwise with Whisper when a model is downloaded.
+A choice that can't be used falls back to the same order as **Automatic**. Android speech recognition starts again after each pause until you stop dictation, and can play its start sound each time. Google on-device speech recognition, and Android speech recognition when Google's service is the one chosen in Android settings, go on through pauses on Android 13 and later, and start again every five minutes; on earlier versions they start again after each pause. If the recognizer keeps ending at once without any text, dictation stops. If Rambler doesn't respond, the recording is transcribed on the phone: Russian with GigaAM when a GigaAM model is downloaded, otherwise with Parakeet for its languages when a Parakeet model is downloaded, otherwise with Whisper when a model is downloaded.
 
-**Dictate** recognizes the language of the keyboard, such as the language chosen in Gboard, when it differs from the language of the phone. Google on-device speech recognition then needs a language pack for the language of the keyboard; without one, the next way of recognizing speech in the **Automatic** order is used. Voice commands and other voice input use the language of the phone.
+**Dictate** recognizes the language of the keyboard, such as the language chosen in Gboard, when it differs from the language of the phone. With **Dictation languages** chosen, a keyboard language that isn't one of them is not used: **Dictate** recognizes the language of the phone, or, when that isn't one of them either and only one is chosen, that language. Google on-device speech recognition then needs a language pack for the language of the keyboard; without one, the next way of recognizing speech in the **Automatic** order is used. Voice commands and other voice input use the language of the phone.
 
 With **Rambler live transcription** on, SandFly streams the recording while you speak, and receives the text so far each time you pause, so the text is typed sooner after you stop. If the stream fails, SandFly sends the whole recording when you stop. It's on by default, and shown only when there is a Gemini API key.
 
@@ -260,7 +261,7 @@ To use a model:
 1. Choose a model. SandFly downloads it, after a confirmation on mobile data.
 2. To change to another downloaded model, choose it, then choose **Use**. To remove a model, choose it, then choose **Delete**.
 
-The first model that you download is used. Whisper recognizes the language described in [](#typing-speech-recognition).
+The first model that you download is used. Whisper recognizes the language described in [](#typing-speech-recognition). With two or more **Dictation languages** chosen, a multilingual model detects which of them is spoken and recognizes that language instead. English-only models recognize English.
 
 **Model file** adds a Whisper model of your own in the whisper.cpp format, such as one trained for a language, from the files on the phone, up to 4 GB. Once added, you can use it, replace it with **Choose another file**, or delete it. A file that isn't a whisper.cpp model is refused.
 
@@ -275,13 +276,21 @@ GigaAM v3 by Sber recognizes Russian on the phone, with punctuation, capital let
 
 Download, change and delete models as with Whisper models. The first model that you download is used. GigaAM runs on the CPU and transcribes long recordings in parts of up to 20 seconds, split at pauses.
 
+#### Parakeet models {#typing-parakeet-models}
+
+Parakeet TDT v3 by NVIDIA recognizes speech on the phone in 25 European languages, with punctuation and capital letters, so the recording stays on the phone. It detects the spoken language, so you can dictate in any of its languages without changing the keyboard language. The languages are Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish and Ukrainian.
+
+Parakeet needs a phone with a 64-bit ARM processor and 6 GB of memory or more. On other phones, the Parakeet choice and models aren't shown, and **Automatic** doesn't use Parakeet.
+
+**Typing** > **Dictation** > **Parakeet models (25 languages)** lists **Parakeet TDT 0.6B v3 (8-bit)** (671 MB). Download and delete it as with Whisper models. Parakeet runs on the CPU and transcribes long recordings in parts of up to 20 seconds, split at pauses.
+
 #### Correct dictation with AI {#typing-dictation-correction}
 
-With **Typing** > **Dictation** > **Correct dictation with AI** on, SandFly sends the text from Google on-device, GigaAM, Whisper or Android speech recognition to an AI service before typing it, with up to 300 characters of the text before the cursor. The service removes filler words, stutters and false starts, resolves self-corrections ("two, no, three" becomes "three"), adds punctuation and capital letters, corrects misheard words, and formats numbers, dates and lists. It's on by default. Text from Rambler isn't sent again, and dictation into a password field isn't sent.
+With **Typing** > **Dictation** > **Correct dictation with AI** on, SandFly sends the text from Google on-device, GigaAM, Parakeet, Whisper or Android speech recognition to an AI service before typing it, with up to 300 characters of the text before the cursor. The service removes filler words, stutters and false starts, resolves self-corrections ("two, no, three" becomes "three"), adds punctuation and capital letters, corrects misheard words, and formats numbers, dates and lists. It's on by default. Text from Rambler isn't sent again, and dictation into a password field isn't sent.
 
 - **AI service for dictation**: **Same as AI services** (the default), any AI service that is set up, or **On-device AI** when its model is downloaded. With On-device AI, all of dictation stays on the phone. See [](#descriptions).
 - **Correction prompt**: the instructions that the AI service receives, such as a language or style. The field starts with the built-in prompt. Saving it unchanged or empty keeps the built-in prompt.
-- **Dictation languages**: the languages you dictate in. They are sent to Rambler and to the AI service that corrects dictation, so that speech is written in its own language and script. None by default: the language is detected. If Rambler doesn't support one of the chosen languages, it detects the language. Voice commands don't use this setting.
+- **Dictation languages**: the languages you dictate in. They are sent to Rambler and to the AI service that corrects dictation, so that speech is written in its own language and script, they limit the keyboard language that **Dictate** recognizes (see [](#typing-dictation)), and with two or more chosen, Whisper detects which of them is spoken (see [](#typing-whisper-models)). None by default: the language is detected. If Rambler doesn't support one of the chosen languages, it detects the language. Voice commands don't use this setting.
 
 If the service doesn't respond within 20 seconds (60 seconds for On-device AI), or returns text much longer than the speech, SandFly types the text as recognized. Running **Dictate** before the service responds does the same at once.
 
@@ -293,7 +302,7 @@ In **Typing** > **Dictation**:
 - **Block offensive words**: Google speech recognition masks offensive words. On by default. Shown with **Automatic punctuation**.
 - **Auto stop after silence**: stops recording after 1, 2, 3, 5, 10, 15 or 30 seconds, or 1 minute, without speech. The default is **Off**.
 - **Speak dictated text**: reads the text after SandFly types it, except in password fields. On by default.
-- **Keep recognition models loaded**: how long a Whisper or GigaAM model and the On-device AI model stay in memory after use: **Unload after use** (the default), 5, 15 or 30 minutes, or **Until SandFly stops**. A loaded model starts sooner and uses memory.
+- **Keep recognition models loaded**: how long a Whisper, GigaAM or Parakeet model and the On-device AI model stay in memory after use: **Unload after use** (the default), 5, 15 or 30 minutes, or **Until SandFly stops**. A loaded model starts sooner and uses memory.
 - **Model download server**: where models are downloaded from, **Hugging Face** (the default) or **hf-mirror.com**.
 
 ### Handwriting keyboard {#typing-handwriting}
@@ -353,6 +362,6 @@ The tutorial teaches the default gestures. In text fields of SandFly, only **Sel
 
 ### Physical keyboards {#typing-physical-keyboard}
 
-While a physical keyboard is connected, the **Physical keyboard** group of **Typing** has **Letter keys press keypad buttons**, **Enter sends messages**, **SandFly keyboard**, **Held keys type**, **Double-press characters**, **Double space types a period**, **Braille input**, **Braille key presses**, **Braille keys**, **UEB contractions**, **Abbreviations**, **Auto-correct**, **Word suggestions**, **Speak suggestion**, **Enter types the spoken suggestion**, **Word list language**, **Delete learned words**, **Speak password characters** and **Android physical keyboard settings**. These settings are described in [](#keyboards).
+While a physical keyboard is connected, the **Physical keyboard** group of **Typing** has **Letter keys press keypad buttons**, **Enter sends messages**, **SandFly keyboard**, **Held keys type**, **Double-press characters**, **Double space types a period**, **Braille input**, **Braille key presses**, **Braille keys**, **UEB contractions**, **Abbreviations**, **Auto-correct**, **Word suggestions**, **Next word suggestions**, **Speak suggestion**, **Enter types the spoken suggestion**, **Word list language**, **Delete learned words**, **Speak password characters** and **Android physical keyboard settings**. These settings are described in [](#keyboards).
 
 The **Spelling** group of **Typing** has **Spell checker**, **Spell checker language** and **Download dictionary**, for the SandFly keyboard, proofreading, the braille keyboard and the handwriting keyboard, with or without a physical keyboard. They are described in [](#keyboards-word-suggestions).

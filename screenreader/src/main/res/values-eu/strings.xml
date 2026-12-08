@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1,5 cm</string>
   <string name="value_single_tap_distance_20mm">2 cm</string>
   <string name="title_pref_single_tap_within_tap_time">Behin sakatzea, sakatzeen arteko denboraren barruan soilik</string>
-  <string name="message_focus_delay_single_tap">%1$s aukeratuta, «Aktibatzeko, sakatu behin» aktibatzen da: fokuratutako elementuan edo haren ondoan sakatuz gero, birritan sakatzearen komandoa exekutatzen da.</string>
   <string name="pref_verbosity_title">Adierazgarritasuna</string>
   <string name="pref_punctuation_title">Irakurri ozen puntuazio-zeinu eta ikurren izenak</string>
   <string name="title_pref_category_manage_focus_indicator">Fokuaren adierazlea</string>
@@ -1458,7 +1457,6 @@
     <string name="value_audio_output_device_wired_headphones">Kable bidezko aurikularrak</string>
     <string name="value_audio_output_device_usb_headset">USB entzungailuak</string>
     <string name="value_audio_output_device_usb_device">USB audio-gailua</string>
-    <string name="title_pref_speaker_devices">Telefonoaren bozgorailua gailu hauekin</string>
     <string name="summary_pref_speaker_devices_none">Bat ere ez</string>
     <string name="summary_pref_speaker_devices_no_devices">Ez da Bluetooth edo kable bidezko gailurik konektatu oraindik</string>
     <string name="pref_reduce_window_delay_summary">SandFly-ek bizkorrago irakurtzen ditu pantaila berriak animazioak desaktibatuta daudenean. Telefono osoko animazioak desaktibatzen ditu honek.</string>
@@ -2869,8 +2867,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, zuzenduta</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, zuzenketa desegin da</string>
     <string name="word_suggestions_hint">Pasatu hatza gora edo behera aukeratzeko, eta sakatu birritan idazteko</string>
-    <string name="title_pref_cyrillic_text_recognition">Testu zirilikoaren ezagutza</string>
-    <string name="cyrillic_text_model_missing">Ez dago <xliff:g id="language" example="Russian">%1$s</xliff:g> hizkuntzarako testua ezagutzeko modelorik. Deskargatu Irudien eta pantailaren azalpenak, Testu zirilikoaren ezagutza atalean.</string>
     <string name="cyrillic_text_model_error_http">Deskargen zerbitzariak ez du eskaera onartu. Saiatu berriro geroago.</string>
     <string name="title_pref_announce_caller">Iragarri deitzailea</string>
     <string name="announce_caller_once">Behin</string>

@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1.5 സെ.മീ.</string>
   <string name="value_single_tap_distance_20mm">2 സെ.മീ.</string>
   <string name="title_pref_single_tap_within_tap_time">ടാപ്പുകൾക്കിടയിലുള്ള സമയത്തിനുള്ളിൽ മാത്രം ഒറ്റ ടാപ്പ്</string>
-  <string name="message_focus_delay_single_tap">%1$s ആണെങ്കിൽ, “സജീവമാക്കാൻ, ഒറ്റത്തവണ ടാപ്പ് ചെയ്യുക” ഓണാകും: ഫോക്കസ് ചെയ്‌തിരിക്കുന്ന ഇനത്തിലോ അതിനടുത്തോ ടാപ്പ് ചെയ്‌താൽ ഡബിൾ ടാപ്പ് കമാൻഡ് റൺ ചെയ്യും.</string>
   <string name="pref_verbosity_title">വാചാലത</string>
   <string name="pref_punctuation_title">ചിഹ്നങ്ങളും അടയാളങ്ങളും പറയുക</string>
   <string name="title_pref_category_manage_focus_indicator">ഫോക്കസ് ഇൻഡിക്കേറ്റർ</string>
@@ -1561,7 +1560,6 @@
     <string name="value_audio_output_device_wired_headphones">വയർഡ് ഹെഡ്‌ഫോണുകൾ</string>
     <string name="value_audio_output_device_usb_headset">USB ഹെഡ്‌സെറ്റ്</string>
     <string name="value_audio_output_device_usb_device">USB ഓഡിയോ ഉപകരണം</string>
-    <string name="title_pref_speaker_devices">ഈ ഉപകരണങ്ങൾ കണക്റ്റ് ചെയ്യുമ്പോൾ ഫോൺ സ്പീക്കർ</string>
     <string name="summary_pref_speaker_devices_none">ഒന്നുമില്ല</string>
     <string name="summary_pref_speaker_devices_no_devices">ഇതുവരെ Bluetooth അല്ലെങ്കിൽ വയർഡ് ഉപകരണങ്ങളൊന്നും കണക്‌റ്റ് ചെയ്‌തിട്ടില്ല</string>
     <string name="pref_reduce_window_delay_summary">ആനിമേഷനുകൾ ഓഫായിരിക്കുമ്പോൾ SandFly പുതിയ സ്ക്രീനുകൾ വേഗത്തിൽ വായിക്കുന്നു. ഇത് മുഴുവൻ ഫോണിനുമുള്ള ആനിമേഷനുകൾ ഓഫാക്കുന്നു.</string>
@@ -2869,8 +2867,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, തിരുത്തി</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, തിരുത്തൽ പഴയപടിയാക്കി</string>
     <string name="word_suggestions_hint">തിരഞ്ഞെടുക്കാൻ മുകളിലേക്കോ താഴേക്കോ സ്വൈപ്പ് ചെയ്യുക, ടൈപ്പ് ചെയ്യാൻ ഡബിൾ ടാപ്പ് ചെയ്യുക</string>
-    <string name="title_pref_cyrillic_text_recognition">സിറിലിക് ടെക്സ്റ്റ് തിരിച്ചറിയൽ</string>
-    <string name="cyrillic_text_model_missing"><xliff:g id="language" example="Russian">%1$s</xliff:g> എന്നതിന് ടെക്സ്റ്റ് തിരിച്ചറിയൽ മോഡൽ ഇല്ല. ചിത്ര, സ്ക്രീൻ വിവരണങ്ങൾ, സിറിലിക് ടെക്സ്റ്റ് തിരിച്ചറിയൽ എന്നതിൽ ഡൗൺലോഡ് ചെയ്യുക.</string>
     <string name="cyrillic_text_model_error_http">ഡൗൺലോഡ് സെർവർ അഭ്യർത്ഥന സ്വീകരിച്ചില്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="title_pref_announce_caller">വിളിക്കുന്നയാളെ അറിയിക്കുക</string>
     <string name="announce_caller_once">ഒരു തവണ</string>

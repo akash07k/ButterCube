@@ -106,6 +106,7 @@ import io.github.aaron_gh.sandfly.screenreader.PrimesController.TimerAction;
 import io.github.aaron_gh.sandfly.screenreader.clipboard.ClipboardHistoryOverlay;
 import io.github.aaron_gh.sandfly.screenreader.screengrid.ScreenGrid;
 import io.github.aaron_gh.sandfly.screenreader.contextmenu.ListMenuManager;
+import io.github.aaron_gh.sandfly.screenreader.contextmenu.radial.RadialMenuController;
 import io.github.aaron_gh.sandfly.screenreader.flags.FeatureFlagReader;
 import io.github.aaron_gh.sandfly.screenreader.focusmanagement.FocusProcessorForTapAndTouchExploration;
 import io.github.aaron_gh.sandfly.screenreader.focusmanagement.record.FocusActionInfo;
@@ -452,6 +453,11 @@ public class TouchInteractionMonitor
   private int gboardPopupFetches;
   private float lastFingerX;
   private float lastFingerY;
+  // Where the latest touch is or ended, for a circle menu that its gesture opens: the middle of its
+  // fingers, the last time it had as many fingers down as it had at most.
+  private float gestureTouchX = Float.NaN;
+  private float gestureTouchY = Float.NaN;
+  private int gestureTouchFingers;
   // Whether the finger was last within LIFT_CANCEL_ZONE_CM of an edge of the screen.
   private boolean fingerAtScreenEdge;
   private float lastExploredX;
@@ -729,7 +735,8 @@ public class TouchInteractionMonitor
             this::edgeScrolls,
             edgeSwipeListener,
             this::edgeMenuItemCount,
-            this::edgeMenuSlidesIn);
+            this::edgeMenuSlidesIn,
+            this::edgeMenuTopHalfItems);
     systemTapTimeoutMs =
         ViewConfiguration.getTapTimeout()
             + context
@@ -1039,6 +1046,15 @@ public class TouchInteractionMonitor
   }
 
   /**
+   * Returns how many items of the menu that {@link #edgeMenuItemCount} has just given for the touch
+   * are in the edge's top half, or {@link EdgeSwipeTracker#NOT_SPLIT}. A submenu opened on the edge
+   * takes the whole edge.
+   */
+  private int edgeMenuTopHalfItems(MenuEdge edge) {
+    return touchEdgeMenu(edge).getTopHalfItems();
+  }
+
+  /**
    * Returns whether edge and corner gestures are off: on a watch, and while the gesture navigation
    * areas pass through to Android.
    */
@@ -1128,6 +1144,7 @@ public class TouchInteractionMonitor
     if (action == ACTION_DOWN || action == ACTION_POINTER_DOWN) {
       fingerDownWhileInteracting = true;
     }
+    trackGestureTouch(event);
     if (action == ACTION_DOWN) {
       applyTwoFingerPassthrough();
       twoStrokeSwipes.onTouchDown();
@@ -2101,6 +2118,16 @@ public class TouchInteractionMonitor
       // With Single-tap to activate, a tap on the focused item runs the double-tap command, and
       // two taps elsewhere are two taps.
       exploreSecondTap();
+    } else if (gestureId == AccessibilityService.GESTURE_DOUBLE_TAP
+        && touchFocusUserIntentTimeout < SINGLE_TAP_FOCUS_DELAY_MS
+        && !singleTapActivation
+        && service.shouldUseSandFlyGestureDetection()
+        && !isOnKeyboard(touchDownX, touchDownY)
+        && !isDoubleTapAfterSwipe()) {
+      // With a Focus delay under 0.1 seconds and Single-tap to activate off, taps only focus, so
+      // two quick taps are two taps rather than the double-tap command. The keyboard has its own
+      // Typing focus delay and typing method.
+      exploreSecondTap();
     } else if (gestureId == AccessibilityService.GESTURE_DOUBLE_TAP) {
       if (serviceHandlesDoubleTap) {
         dispatchGestureToMainThreadAndClear(gestureEvent);
@@ -2493,10 +2520,10 @@ public class TouchInteractionMonitor
     return true;
   }
 
-  /** Explores the second of two quick taps away from the focused item as it lifts. */
+  /** Explores the second of two quick taps that don't run the double-tap command, as it lifts. */
   private void exploreSecondTap() {
     if (fingerDown || state != STATE_TOUCH_INTERACTING) {
-      LogUtils.v(LOG_TAG, "Double tap dropped: Single-tap to activate is on");
+      LogUtils.v(LOG_TAG, "Double tap dropped: taps don't run the double-tap command");
       return;
     }
     keepMonitorTouchExplore = false;
@@ -3492,20 +3519,67 @@ public class TouchInteractionMonitor
     postGesture(gestureEvent);
   }
 
+  /** Whether [gestureId] is a one-finger swipe, straight or in two directions. */
+  @VisibleForTesting
+  static boolean isOneFingerSwipe(int gestureId) {
+    return gestureId >= AccessibilityService.GESTURE_SWIPE_UP
+        && gestureId <= AccessibilityService.GESTURE_SWIPE_DOWN_AND_RIGHT;
+  }
+
   /** Runs a gesture on the main thread of the service. */
   private void postGesture(AccessibilityGestureEvent gestureEvent) {
     // The app whose gestures applied when the gesture was matched, read from the window list once
     // for the touch, so that running the gesture doesn't read it again.
     @Nullable String gestureApp = gestureAppThisInteraction;
+    // A circle menu that the gesture opens opens where the gesture ended.
+    float touchX = gestureTouchX;
+    float touchY = gestureTouchY;
     mainHandler.post(
         () -> {
-          if (gestureApp != null) {
-            boolean unused =
-                AppGestures.withApp(gestureApp, () -> service.onGesture(gestureEvent));
+          Runnable run =
+              () -> {
+                if (isOneFingerSwipe(gestureEvent.getGestureId())) {
+                  doubleTapAfterSwipe.onSwipe(
+                      focusedNode == null ? null : focusedNode.unwrap(),
+                      SystemClock.uptimeMillis());
+                }
+                if (gestureApp != null) {
+                  boolean unused =
+                      AppGestures.withApp(gestureApp, () -> service.onGesture(gestureEvent));
+                } else {
+                  boolean unused = service.onGesture(gestureEvent);
+                }
+              };
+          if (Float.isNaN(touchX) || Float.isNaN(touchY)) {
+            run.run();
           } else {
-            boolean unused = service.onGesture(gestureEvent);
+            RadialMenuController.runOpeningAt(touchX, touchY, run);
           }
         });
+  }
+
+  /**
+   * Keeps where the touch of {@code event} is for {@link #postGesture}: the middle of its fingers
+   * while as many are down as the touch has had at most, so that fingers lifting one at a time at
+   * the end of a multi-finger gesture leave it in the middle of them.
+   */
+  private void trackGestureTouch(@Nullable MotionEvent event) {
+    if (event == null) {
+      return;
+    }
+    int action = event.getActionMasked();
+    if (action == ACTION_DOWN) {
+      gestureTouchFingers = 0;
+    } else if (action == MotionEvent.ACTION_CANCEL) {
+      return;
+    }
+    int fingers = event.getPointerCount();
+    if (fingers < gestureTouchFingers) {
+      return;
+    }
+    gestureTouchFingers = fingers;
+    gestureTouchX = middle(event, -1, true);
+    gestureTouchY = middle(event, -1, false);
   }
 
   @Override
@@ -4086,6 +4160,8 @@ public class TouchInteractionMonitor
   // Below this Focus delay, a swipe may not reach the touch slop before touch exploration starts,
   // so a movement of EARLY_SWIPE_MOVE_CM already waits for the swipe.
   private static final int SHORTEST_SLOP_SAFE_FOCUS_DELAY_MS = 50;
+  // Focus delays below this, in applied milliseconds, turn on Single-tap to activate when chosen.
+  private static final int SINGLE_TAP_FOCUS_DELAY_MS = 100;
   private static final float EARLY_SWIPE_MOVE_CM = 0.04f;
 
   private final SwipeReportDelay swipeReportDelay = new SwipeReportDelay();

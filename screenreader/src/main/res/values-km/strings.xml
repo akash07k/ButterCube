@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1.5 សង់ទីម៉ែត្រ</string>
   <string name="value_single_tap_distance_20mm">2 សង់ទីម៉ែត្រ</string>
   <string name="title_pref_single_tap_within_tap_time">ចុចតែម្តង តែក្នុងពេលវេលារវាងការប៉ះប៉ុណ្ណោះ</string>
-  <string name="message_focus_delay_single_tap">នៅ %1$s “ចុចតែម្តង ដើម្បី​បើកដំណើរការ” នឹងបើក៖ ការចុចលើ ឬនៅជិតធាតុដែលបានផ្ដោត ដំណើរការពាក្យបញ្ជាចុចពីរដង។</string>
   <string name="pref_verbosity_title">កម្រិតនិយាយ</string>
   <string name="pref_punctuation_title">អាន​សញ្ញាវណ្ណយុត្ត និងនិមិត្តសញ្ញា</string>
   <string name="title_pref_category_manage_focus_indicator">សូចនាករការផ្ដោត</string>
@@ -1561,7 +1560,6 @@
     <string name="value_audio_output_device_wired_headphones">កាសស្តាប់ត្រចៀកមានខ្សែ</string>
     <string name="value_audio_output_device_usb_headset">កាសស្តាប់ត្រចៀក USB</string>
     <string name="value_audio_output_device_usb_device">ឧបករណ៍អូឌីយ៉ូ USB</string>
-    <string name="title_pref_speaker_devices">ឧបករណ៍បំពងសំឡេងទូរសព្ទ ពេលភ្ជាប់ឧបករណ៍ទាំងនេះ</string>
     <string name="summary_pref_speaker_devices_none">គ្មាន</string>
     <string name="summary_pref_speaker_devices_no_devices">មិនទាន់បានភ្ជាប់ឧបករណ៍ Bluetooth ឬមានខ្សែនៅឡើយទេ</string>
     <string name="pref_reduce_window_delay_summary">SandFly អានអេក្រង់ថ្មីបានលឿនជាងមុន នៅពេលដែលចលនាបិទ។ វាបិទចលនាសម្រាប់ទូរស័ព្ទទាំងមូល។</string>
@@ -2862,8 +2860,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, បានកែ</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, បានលុបចោលការកែ</string>
     <string name="word_suggestions_hint">អូសឡើងលើ ឬចុះក្រោម ដើម្បីជ្រើសរើស បន្ទាប់មកចុចពីរដង ដើម្បីវាយ</string>
-    <string name="title_pref_cyrillic_text_recognition">ការស្គាល់អត្ថបទស៊ីរីលីក</string>
-    <string name="cyrillic_text_model_missing">គ្មានម៉ូដែលស្គាល់អត្ថបទសម្រាប់ <xliff:g id="language" example="Russian">%1$s</xliff:g>។ ទាញយកវានៅក្នុង ការពណ៌នារូបភាព និងអេក្រង់ ការស្គាល់អត្ថបទស៊ីរីលីក។</string>
     <string name="cyrillic_text_model_error_http">ម៉ាស៊ីនមេទាញយកមិនទទួលយកសំណើទេ។ សូមព្យាយាមម្ដងទៀតនៅពេលក្រោយ។</string>
     <string name="title_pref_announce_caller">ប្រកាសអ្នកហៅ</string>
     <string name="announce_caller_once">ម្ដង</string>

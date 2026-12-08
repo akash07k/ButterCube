@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1,5 cm</string>
   <string name="value_single_tap_distance_20mm">2 cm</string>
   <string name="title_pref_single_tap_within_tap_time">Jedan dodir samo unutar vremena između dodira</string>
-  <string name="message_focus_delay_single_tap">Kada je odabrano %1$s, uključuje se „Jednom dodirnite da aktivirate“: dodir na fokusiranu stavku ili blizu nje pokreće komandu dvostrukog dodira.</string>
   <string name="pref_verbosity_title">Opširnost</string>
   <string name="pref_punctuation_title">Izgovaranje znakova interpunkcije i simbola</string>
   <string name="title_pref_category_manage_focus_indicator">Indikator fokusa</string>
@@ -1459,7 +1458,6 @@
     <string name="value_audio_output_device_wired_headphones">Žičane slušalice</string>
     <string name="value_audio_output_device_usb_headset">USB slušalice s mikrofonom</string>
     <string name="value_audio_output_device_usb_device">USB audio uređaj</string>
-    <string name="title_pref_speaker_devices">Zvučnik telefona s ovim uređajima</string>
     <string name="summary_pref_speaker_devices_none">Nema</string>
     <string name="summary_pref_speaker_devices_no_devices">Još nije povezan nijedan Bluetooth ili žičani uređaj</string>
     <string name="pref_reduce_window_delay_summary">SandFly brže čita nove ekrane kada su animacije isključene. Ovim se isključuju animacije za cijeli telefon.</string>
@@ -2880,8 +2878,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, ispravljeno</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, ispravak poništen</string>
     <string name="word_suggestions_hint">Prevucite prema gore ili dolje za odabir, zatim dvaput dodirnite za upis</string>
-    <string name="title_pref_cyrillic_text_recognition">Prepoznavanje ćiriličnog teksta</string>
-    <string name="cyrillic_text_model_missing">Nema modela za prepoznavanje teksta za jezik: <xliff:g id="language" example="Russian">%1$s</xliff:g>. Preuzmite ga u Opisi slika i ekrana, Prepoznavanje ćiriličnog teksta.</string>
     <string name="cyrillic_text_model_error_http">Server za preuzimanje nije prihvatio zahtjev. Pokušajte ponovo kasnije.</string>
     <string name="title_pref_announce_caller">Najava pozivaoca</string>
     <string name="announce_caller_once">Jednom</string>

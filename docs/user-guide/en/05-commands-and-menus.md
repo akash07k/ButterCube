@@ -8,7 +8,7 @@ For gestures and gesture profiles, see [](#gestures). For keyboard shortcuts and
 
 **Commands** in SandFly settings lists every command, in categories. Each category opens the list of its commands. Under the name of a command, SandFly lists the gestures and the keyboard shortcut that run it.
 
-**Search commands**, at the top of the screen, stays in place while the list scrolls. As you type, the list shows the commands of every category that have each word you typed in their names, also inside a word, with the category under each name. Names that start with what you typed come first. Case and accents are ignored. SandFly says how many commands it found. Clear the field to see the categories again.
+**Search commands**, at the top of the screen, stays in place while the list scrolls. As you type, the list shows the commands of every category that have each word you typed in their names, also inside a word, with the category under each name. Names that start with what you typed come first. Case and accents are ignored. SandFly says how many commands it found. The **Search** key of the keyboard closes the keyboard. Clear the field to see the categories again.
 
 The list holds only the commands that the device supports. For example, commands that need Android 11 or later, a vibrator or a braille display aren't listed on devices without them.
 
@@ -126,7 +126,9 @@ Some items appear only when they apply to the focused item or the screen:
 
 #### Circle menu {#commands-circle-menu}
 
-**SandFly menu** > **Circle menu** shows the SandFly menu as a circle in the middle of the screen. Each item is a slice of the screen around the middle. Slide your finger to an item and lift it to choose the item, or lift in the middle of the circle to close the menu. An item that opens more items shows them in a new circle. Off by default.
+**SandFly menu** > **Circle menu** shows the SandFly menu as a circle. Each item is a slice of the screen around the middle of the circle. Slide your finger to an item and lift it to choose the item, or lift in the middle of the circle to close the menu. An item that opens more items shows them in a new circle at the same place. Off by default.
+
+The middle of the circle is where the gesture that opened the menu ended; for a gesture with more than one finger, the point between the fingers. Near an edge of the screen, the circle moves only as far as needed to stay clear of the status bar, the navigation bar and the camera cutout. A menu opened with a keyboard, a braille display or a voice command, or on Android 12 and earlier, opens in the middle of the screen.
 
 If you open the menu with a gesture that ends with your fingers on the screen, such as a double-tap and hold, slide those fingers to an item and lift them. The place where your fingers were is the middle of the circle.
 
@@ -135,8 +137,8 @@ If you open the menu with a gesture that ends with your fingers on the screen, s
 The SandFly menu is a list of commands and submenus. Any command can be in it.
 
 1. In SandFly settings, choose **SandFly menu**.
-2. Choose **Add command**. The commands are listed by category. Categories are collapsed; double-tap a category to expand it.
-3. Double-tap a command. SandFly adds it at the end of the menu and announces "added". The command leaves the list, and focus stays in the category.
+2. Choose **Add command**. The commands are listed by category. Categories are collapsed; double-tap a category to expand it. To find a command by name, type in the **Search** field at the top.
+3. Double-tap a command. SandFly adds it at the end of the menu and announces "added". The command leaves the list, and focus stays in the category, or, among the commands that **Search** found, moves to the next one.
 
 You can also add a command from its screen in **Commands**, with **Add to SandFly menu**. See [](#commands-assign).
 
@@ -146,6 +148,8 @@ To add a submenu, choose **Add submenu** and enter its name. Choose the submenu 
 
 - **Open**: opens a submenu.
 - **Move up** and **Move down**: move the item one place.
+- **Move to top** and **Move to bottom**: move the item to the first or last place.
+- **Move before…**: lists the other items, and moves the item right before the one you choose.
 - **Move to**: moves the item to the end of another menu or submenu, named by its path, such as "SandFly menu > Reading". A command already there isn't added twice.
 - **Rename** and **Delete**: rename or delete a submenu. Deleting a submenu deletes everything in it.
 - **Remove**: removes a command from the menu.
@@ -186,7 +190,7 @@ Reading controls change what swipe up and swipe down do, such as moving by words
 
 The screen has these groups:
 
-- **Current**: the reading controls in the list, in order. Choose a control for **Move up**, **Move down** and **Remove**, which are also accessibility actions on the control.
+- **Current**: the reading controls in the list, in order. Choose a control for **Move up**, **Move down**, **Move to top**, **Move to bottom**, **Move before…** and **Remove**, which are also accessibility actions on the control. **Move before…** lists the other controls and moves the control right before the one you choose.
 - **Options**: the settings of the screen. See [](#commands-reading-control-options).
 - **Not in reading controls**: the reading controls that aren't in the list, in groups. Double-tap a control to add it at the end of **Current**. Groups are collapsed until you double-tap them.
 

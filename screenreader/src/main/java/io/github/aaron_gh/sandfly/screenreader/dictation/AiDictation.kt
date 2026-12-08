@@ -58,8 +58,8 @@ import java.util.concurrent.Executors
 /**
  * Dictate: types what the user says into the focused text field. The gesture starts recording and
  * the same gesture stops it; nothing stops it in between. The speech is then recognized as
- * Dictation settings say: by Google on-device speech recognition, Rambler (Gemini API), GigaAM or
- * Whisper on the phone, or Android's speech recognition. When Correct dictation with AI is on, the
+ * Dictation settings say: by Google on-device speech recognition, Rambler (Gemini API), GigaAM,
+ * Parakeet or Whisper on the phone, or Android's speech recognition. When Correct dictation with AI is on, the
  * AI service chosen for dictation cleans up the text as Gboard's Rambler does before it is typed:
  * filler words, false starts and self-corrections removed, punctuation and numbers formatted.
  * Rambler (Gemini API) text arrives cleaned up already.
@@ -179,14 +179,21 @@ class AiDictation(
       PermissionUtils.requestPermissions(service, Manifest.permission.RECORD_AUDIO)
       return false
     }
-    language = DictationSettings.keyboardLanguage(service)
+    val keyboard = DictationSettings.keyboardLanguage(service)
+    val languages = DictationSettings.languages(prefs)
+    language = DictationSettings.fieldLanguage(keyboard, languages, Locale.getDefault())
     val used = DictationSettings.effectiveRecognition(service, prefs, skip(node), spokenLanguage())
     LogUtils.i(
       TAG,
-      "Dictating with %s in %s, %s",
+      "Dictating with %s in %s, %s (keyboard %s)",
       used,
       spokenLanguage().toLanguageTag(),
-      if (language != null) "the keyboard's language" else "the phone's language",
+      when (language) {
+        null -> "the phone's language"
+        keyboard -> "the keyboard's language"
+        else -> "the Dictation language"
+      },
+      keyboard?.toLanguageTag() ?: "none or the phone's",
     )
     if (!startRecording(used)) {
       speak(service.getString(R.string.dictation_unavailable))
@@ -310,6 +317,15 @@ class AiDictation(
       DictationSettings.languages(prefs),
       List(locales.size()) { locales[it] },
     )
+  }
+
+  /**
+   * The languages Whisper detects the speech's language among, from Dictation languages. Voice
+   * commands get none, as they are in the phone's language.
+   */
+  private fun whisperCandidates(): List<String> {
+    if (onText != null && !listenCorrects) return emptyList()
+    return WhisperLanguages.candidates(DictationSettings.languages(prefs))
   }
 
   /** Starts recording for [used]. Returns false when it can't. */
@@ -465,10 +481,11 @@ class AiDictation(
     locale: Locale,
   ) {
     val hints = ramblerHints()
+    val candidates = whisperCandidates()
     worker.execute {
       val result =
         try {
-          transcribe(used, pcm, spoken, speech, locale, hints)
+          transcribe(used, pcm, spoken, speech, locale, hints, candidates)
         } catch (e: Exception) {
           LogUtils.e(TAG, "Transcription failed: %s", e)
           null
@@ -493,10 +510,11 @@ class AiDictation(
 
   /**
    * Recognizes the speech in [pcm] with [used], or on the phone when Rambler fails: with GigaAM for
-   * Russian when a GigaAM model is downloaded, else with Whisper. Returns the text and whether it
-   * is already cleaned up, or null when it couldn't be recognized. Neither runs when [spoken] is
-   * false, and each is given only the audio around [speech]: Whisper makes up text for silence.
-   * Whisper is told the speech is in [locale]'s language, and Rambler gets [hints].
+   * Russian when a GigaAM model is downloaded, else with Parakeet for its languages when a Parakeet
+   * model is downloaded, else with Whisper. Returns the text and whether it is already cleaned up,
+   * or null when it couldn't be recognized. None runs when [spoken] is false, and each is given
+   * only the audio around [speech]: Whisper makes up text for silence. Whisper is told the speech
+   * is in [locale]'s language, or detects it among [candidates], and Rambler gets [hints].
    */
   private fun transcribe(
     used: Recognition,
@@ -505,6 +523,7 @@ class AiDictation(
     speech: IntRange?,
     locale: Locale,
     hints: List<String>,
+    candidates: List<String>,
   ): Pair<String, Boolean>? {
     if (used == Recognition.RAMBLER) {
       try {
@@ -523,11 +542,17 @@ class AiDictation(
     }
     val models = WhisperModels.get(service)
     val gigaam =
-      if (used == Recognition.WHISPER) null else DictationSettings.gigaamModel(service, locale)
+      if (used == Recognition.WHISPER || used == Recognition.PARAKEET) null
+      else DictationSettings.gigaamModel(service, locale)
+    val parakeet =
+      if (used == Recognition.WHISPER || gigaam != null) null
+      else DictationSettings.parakeetModel(service, locale)
     val keepMs = ModelRetention.keepLoadedMs(prefs)
     val engine =
       (if (gigaam != null) {
         WhisperEngines.gigaamTranscriber(service, models.file(gigaam), keepMs)
+      } else if (parakeet != null) {
+        WhisperEngines.parakeetTranscriber(service, models.parakeetFiles(parakeet), keepMs)
       } else {
         val whisper = models.activeWhisper() ?: return null
         WhisperEngines.transcriber(
@@ -542,9 +567,9 @@ class AiDictation(
     transcriber = engine
     try {
       val audio = AudioCapture.trim(pcm, speech, WHISPER_LEAD_MS, WHISPER_TAIL_MS)
-      return engine.transcribe(AudioCapture.toFloats(audio), whisperLanguage(locale))?.let {
-        it to false
-      }
+      return engine
+        .transcribe(AudioCapture.toFloats(audio), WhisperLanguages.code(locale), candidates)
+        ?.let { it to false }
     } finally {
       transcriber = null
     }
@@ -776,17 +801,6 @@ class AiDictation(
 
   /** The language the speech is in: the keyboard's for a dictation into a field, or the phone's. */
   private fun spokenLanguage(): Locale = language ?: Locale.getDefault()
-
-  /** [locale]'s language as Whisper takes it. */
-  private fun whisperLanguage(locale: Locale): String =
-    when (val code = locale.language) {
-      "iw" -> "he"
-      "in" -> "id"
-      "ji" -> "yi"
-      "fil" -> "tl"
-      "nb" -> "no"
-      else -> code
-    }
 
   /**
    * Types [text] at the cursor of [target], with the spaces it needs beside the text around it, or

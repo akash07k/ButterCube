@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1.5 ሴ.ሜ</string>
   <string name="value_single_tap_distance_20mm">2 ሴ.ሜ</string>
   <string name="title_pref_single_tap_within_tap_time">አንዴ መታ ማድረግ በመታ ማድረጎች መካከል ባለው ጊዜ ውስጥ ብቻ</string>
-  <string name="message_focus_delay_single_tap">መዘግየቱ %1$s ሲሆን «ለማግበር አንዴ መታ ያድርጉ» ይበራል፦ በተተኮረበት ንጥል ላይ ወይም አጠገብ መታ ማድረግ የሁለቴ መታ ማድረግ ትዕዛዙን ያሂዳል።</string>
   <string name="pref_verbosity_title">ብዙ ቃላት</string>
   <string name="pref_punctuation_title">ሥርዓተ ነጥብን እና ምልክቶችን ተናገር</string>
   <string name="title_pref_category_manage_focus_indicator">የትኩረት አመልካች</string>
@@ -1458,7 +1457,6 @@
     <string name="value_audio_output_device_wired_headphones">ባለገመድ የጆሮ ማዳመጫዎች</string>
     <string name="value_audio_output_device_usb_headset">የUSB ማዳመጫ ከማይክሮፎን ጋር</string>
     <string name="value_audio_output_device_usb_device">የUSB ኦዲዮ መሣሪያ</string>
-    <string name="title_pref_speaker_devices">የስልክ ድምፅ ማጉያ ከእነዚህ መሣሪያዎች ጋር</string>
     <string name="summary_pref_speaker_devices_none">ምንም</string>
     <string name="summary_pref_speaker_devices_no_devices">እስካሁን ምንም የብሉቱዝ ወይም ባለገመድ መሣሪያዎች አልተገናኙም</string>
     <string name="pref_reduce_window_delay_summary">እነማዎች ሲጠፉ SandFly አዲስ ማያ ገፆችን በፍጥነት ያነባል። ይህ ለመላው ስልክ እነማዎችን ያጠፋል።</string>
@@ -2869,8 +2867,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>፣ ተስተካክሏል</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>፣ ማስተካከያው ተሰርዟል</string>
     <string name="word_suggestions_hint">ለመምረጥ ወደ ላይ ወይም ወደ ታች ያንሸራትቱ፣ ከዚያ ለመተየብ ሁለቴ መታ ያድርጉ</string>
-    <string name="title_pref_cyrillic_text_recognition">የሲሪሊክ ጽሑፍ ማወቅ</string>
-    <string name="cyrillic_text_model_missing">ለ<xliff:g id="language" example="Russian">%1$s</xliff:g> የጽሑፍ ማወቂያ ሞዴል የለም። በ“የምስል እና የማያ ገጽ መግለጫዎች”፣ “የሲሪሊክ ጽሑፍ ማወቅ” ውስጥ ያውርዱት።</string>
     <string name="cyrillic_text_model_error_http">የማውረጃ አገልጋዩ ጥያቄውን አልተቀበለም። በኋላ እንደገና ይሞክሩ።</string>
     <string name="title_pref_announce_caller">ደዋዩን አሳውቅ</string>
     <string name="announce_caller_once">አንድ ጊዜ</string>

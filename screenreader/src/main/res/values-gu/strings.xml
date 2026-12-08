@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1.5 સેમી</string>
   <string name="value_single_tap_distance_20mm">2 સેમી</string>
   <string name="title_pref_single_tap_within_tap_time">ફક્ત ટૅપ વચ્ચેના સમયની અંદર એક વાર ટૅપ</string>
-  <string name="message_focus_delay_single_tap">%1$s સાથે “સક્રિય કરવા માટે એક વાર ટૅપ કરો” ચાલુ થાય છે: ફોકસ કરેલી આઇટમ પર અથવા તેની નજીક ટૅપ કરવાથી બે વાર ટૅપ કરવાનો આદેશ ચાલે છે.</string>
   <string name="pref_verbosity_title">શબ્દબહુલતા</string>
   <string name="pref_punctuation_title">વિરામચિહ્ન અને પ્રતીકો બોલો</string>
   <string name="title_pref_category_manage_focus_indicator">ફોકસ સૂચક</string>
@@ -1561,7 +1560,6 @@
     <string name="value_audio_output_device_wired_headphones">વાયરવાળા હેડફોન</string>
     <string name="value_audio_output_device_usb_headset">USB હેડસેટ</string>
     <string name="value_audio_output_device_usb_device">USB ઑડિયો ડિવાઇસ</string>
-    <string name="title_pref_speaker_devices">આ ડિવાઇસ સાથે ફોન સ્પીકર</string>
     <string name="summary_pref_speaker_devices_none">કોઈ નહીં</string>
     <string name="summary_pref_speaker_devices_no_devices">હજી સુધી કોઈ બ્લૂટૂથ અથવા વાયરવાળું ડિવાઇસ કનેક્ટ થયું નથી</string>
     <string name="pref_reduce_window_delay_summary">ઍનિમેશન બંધ હોય ત્યારે SandFly નવી સ્ક્રીન વધુ ઝડપથી વાંચે છે. આ આખા ફોન માટે ઍનિમેશન બંધ કરે છે.</string>
@@ -2869,8 +2867,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, સુધારેલ</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, સુધારો પૂર્વવત્ કર્યો</string>
     <string name="word_suggestions_hint">પસંદ કરવા માટે ઉપર અથવા નીચે સ્વાઇપ કરો, પછી ટાઇપ કરવા માટે બે વાર ટૅપ કરો</string>
-    <string name="title_pref_cyrillic_text_recognition">સિરિલિક ટેક્સ્ટની ઓળખ</string>
-    <string name="cyrillic_text_model_missing"><xliff:g id="language" example="Russian">%1$s</xliff:g> માટે ટેક્સ્ટ ઓળખનું મૉડલ નથી. તેને છબી અને સ્ક્રીનના વર્ણનો, સિરિલિક ટેક્સ્ટની ઓળખમાં ડાઉનલોડ કરો.</string>
     <string name="cyrillic_text_model_error_http">ડાઉનલોડ સર્વરે વિનંતી સ્વીકારી નહીં. પછીથી ફરી પ્રયાસ કરો.</string>
     <string name="title_pref_announce_caller">કૉલ કરનારની જાહેરાત કરો</string>
     <string name="announce_caller_once">એક વાર</string>

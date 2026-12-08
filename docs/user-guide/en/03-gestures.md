@@ -113,7 +113,7 @@ The left, right, top and bottom edges can each be a menu of commands. To set up 
 2. Turn on **Use the left edge as a menu**, or the switch of that edge.
 3. Choose **Add command**, and choose a command from the same list as for gestures. Commands already in the menu aren't listed. The list stays open, so you can choose more commands; go back when you are done. A menu has up to 20 commands.
 
-Each command has **Change command**, **Move up**, **Move down** and **Remove**.
+Each command has **Change command**, **Move up**, **Move down**, **Move to top**, **Move to bottom**, **Move before…** and **Remove**. **Move before…** lists the other items of the menu and moves the command right before the one you choose. After a move, SandFly announces the new position, such as "Position 1 of 15".
 
 To use the menu, start at the very edge and slide along it: up or down the left and right edges, left or right along the top and bottom edges. The commands divide the length of the edge equally, from the top or from the left, so each command is always at the same place. SandFly speaks the name of each command with a tick when the finger reaches it, and lifting runs the command under the finger. Commands that change a profile or open an app start with the name, such as "Spanish, voice profile" or "Gmail", and the web list commands leave out "Show", such as "Links list". Moving in from the edge more than three times the edge width speaks "Cancel", and lifting there runs nothing; moving back to the edge returns to the commands.
 
@@ -123,9 +123,22 @@ While an edge is a menu, the gestures that slide along it and scrolling along it
 
 To slide in from the edge instead, turn on **Slide in from the edge** on the same screen; it can be changed while the edge is a menu. Each edge has its own switch, off by default. Start at the very edge and slide in toward the middle of the screen. The menu starts at the distance to the first click, and the commands divide the rest of the width, or of the height for the top and bottom edges, equally, from the distance to the first click to the other edge of the screen, so each command is always at the same place. Sliding back toward the edge goes back through the commands. Moving across the slide more than three times the edge width speaks "Cancel", and lifting there runs nothing; moving back returns to the commands. The menu then replaces the slides in from that edge, including from its corners, and the gestures and scripts that use them, such as Home and Overview from the bottom edge or the notification shade from the top edge. In a corner, a slide in from the side edge with a gesture comes before a menu along the top or bottom edge. The gestures that slide along the edge and scrolling along it work again. With scrolling along that edge on, a slide in that drifts along the edge early on scrolls instead.
 
+#### Split a side edge menu into halves {#gestures-edge-menu-halves}
+
+The left and right edge menus can be split into a top half and a bottom half, each with its own commands:
+
+1. Go to **Gestures** > **Edges** > **Left edge menu** or **Right edge menu**.
+2. Turn on **Split into top and bottom halves**. It can be changed while the edge is a menu.
+
+The screen then shows **Top half** and **Bottom half**, each with its commands and submenus, **Add command** and **Add submenu**. The commands that the menu had before go in the top half. Each half holds up to 20 items. Turning the switch off keeps the bottom half, and only the top half is used.
+
+With **Slide in from the edge** on, a slide in from the top half of the edge goes through the commands of the top half, and a slide in from the bottom half through those of the bottom half. A slide in from a half without commands is an edge gesture, such as **Swipe right from the left edge, bottom half**. With **Slide in from the edge** off, the commands of the top half divide the top half of the edge equally, and those of the bottom half the bottom half; sliding along the edge goes from one half to the other.
+
+**Add to edge menu** on the screen of a command lists the halves separately, such as **Left edge menu** > **Top half**. A submenu opened from either half, or from the other edge, uses the whole edge until the edge returns to its own menu.
+
 #### Edge submenus {#gestures-edge-submenus}
 
-An edge menu can hold submenus, and a submenu can hold commands and more submenus. Choose **Add submenu** on the menu's screen and type a name. A submenu holds up to 20 items and is one of the 20 items of the menu that holds it. Each submenu has **Open**, **Move up**, **Move down**, **Rename** and **Delete**. A submenu's screen has **Open on the other edge**, off by default, **Add command**, **Add submenu**, **Rename** and **Delete**.
+An edge menu can hold submenus, and a submenu can hold commands and more submenus. Choose **Add submenu** on the menu's screen and type a name. A submenu holds up to 20 items and is one of the 20 items of the menu that holds it. Each submenu has **Open**, the same move actions as a command, **Rename** and **Delete**. A submenu's screen has **Open on the other edge**, off by default, **Add command**, **Add submenu**, **Rename** and **Delete**.
 
 SandFly speaks a submenu with "menu" after its name, such as "Media menu". Lifting on it opens it:
 
@@ -184,7 +197,7 @@ On phones whose fingerprint sensor reports swipes, the **Fingerprint gestures** 
 
 **Gestures** in SandFly settings has, from the top:
 
-- **Search**: finds a gesture by its name or by the command it runs, and opens its list of commands.
+- **Search**: a field that stays at the top while the list scrolls. As you type, it lists the gestures that have each word you typed in their names or in the commands they run, in place of the screen's list, and SandFly says how many it found. Choosing a gesture opens its list of commands. Clear the field to see the screen's list again. See [](#getting-started-search).
 - **Perform gesture**: opens the list of commands of the gesture you make. See [](#gestures-perform).
 - **Practice gestures**: opens a page where SandFly says what each gesture you make does. See [](#gestures-practice).
 - **Gesture trainer**: see [](#gestures-trainer).
@@ -197,7 +210,7 @@ On phones whose fingerprint sensor reports swipes, the **Fingerprint gestures** 
 - **Gestures in apps**, **Gesture profiles**, **Quick Tasks** and **App shortcuts**: see [](#gestures-in-apps), [](#gestures-profiles), [](#gestures-quick-tasks) and [](#gestures-app-shortcuts).
 - The gesture categories: **1 finger**, **1 finger back-and-forth**, **1 finger angle**, **Edges**, **Corners**, **2 fingers**, **2 finger angle**, **3 fingers**, **4 fingers**, **Tap, then swipe** (with **2 fingers**, **3 fingers**, **4 fingers** and **2-finger tap, 1-finger swipe** inside it), **Fingerprint gestures**, **Back tap**, **Shake**, **Three-part swipes**, **Two-stroke swipes**, **Two-stroke swipes ending with back-and-forth or angle** and a **Two-stroke swipes starting with** category for each back-and-forth and angle swipe.
 
-The categories are collapsed each time the screen opens. Activate a category to expand it. Each gesture in a category shows the command it runs. On return from a gesture's list of commands, also one opened with **Perform gesture** or **Search**, the gesture's category is expanded and focus is on the gesture.
+The categories are collapsed each time the screen opens. Activate a category to expand it. Each gesture in a category shows the command it runs. On return from a gesture's list of commands, also one opened with **Perform gesture**, the gesture's category is expanded and focus is on the gesture. On return to the gestures that **Search** found, focus is on the gesture you chose.
 
 On a watch, the screen also has **Reserve gestures for Vibration Watch**; see [](#devices).
 
@@ -282,7 +295,7 @@ The setting turns off and hides the **Edges** and **Corners** categories, and th
 3. Activate the gesture. A list of commands opens.
 4. Choose a command. **Unassigned** makes the gesture do nothing.
 
-The list starts with **Search**, **Try gesture** and **Unassigned**, followed by the categories of commands. **Try gesture** opens the gesture trainer at the exercise of the gesture; Back returns to the list. It's shown only for gestures that the trainer has an exercise for with the settings in use; see [](#gestures-trainer). Each category is collapsed when the list opens, except the one with the command that the gesture runs now, which is expanded with focus on that command. To find a gesture by the command it runs, use **Search** at the top of the **Gestures** screen.
+The **Search** field at the top finds commands by name or category; choosing one assigns it. The list starts with **Try gesture** and **Unassigned**, followed by the categories of commands. **Try gesture** opens the gesture trainer at the exercise of the gesture; Back returns to the list. It's shown only for gestures that the trainer has an exercise for with the settings in use; see [](#gestures-trainer). Each category is collapsed when the list opens, except the one with the command that the gesture runs now, which is expanded with focus on that command. To find a gesture by the command it runs, use **Search** at the top of the **Gestures** screen.
 
 You can also give a command a gesture from the **Commands** screen; see [](#commands).
 

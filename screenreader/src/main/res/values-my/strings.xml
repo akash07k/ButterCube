@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">၁.၅ စင်တီမီတာ</string>
   <string name="value_single_tap_distance_20mm">၂ စင်တီမီတာ</string>
   <string name="title_pref_single_tap_within_tap_time">တို့ခြင်းများကြား အချိန်အတွင်းသာ တစ်ကြိမ်တို့ခြင်း</string>
-  <string name="message_focus_delay_single_tap">%1$s တွင် “စဖွင့်ရန် တစ်ကြိမ်တို့ပါ” ပွင့်သည်- ပြထားသည့် အကြောင်းအရာပေါ် သို့မဟုတ် အနီးတွင် တို့လျှင် နှစ်ချက်တို့ခြင်း ညွှန်ကြားချက်ကို လုပ်ဆောင်သည်။</string>
   <string name="pref_verbosity_title">အကျယ်ချဲ့ရှင်းပြရန်</string>
   <string name="pref_punctuation_title">ပုဒ်ဖြတ်ပုဒ်ရပ်နှင့် သင်္ကေတများ ပြောရန်</string>
   <string name="title_pref_category_manage_focus_indicator">ဖိုကပ်စ် ညွှန်ပြချက်</string>
@@ -1561,7 +1560,6 @@
     <string name="value_audio_output_device_wired_headphones">ကြိုးတပ်နားကြပ်များ</string>
     <string name="value_audio_output_device_usb_headset">USB နားကြပ်</string>
     <string name="value_audio_output_device_usb_device">USB အသံကိရိယာ</string>
-    <string name="title_pref_speaker_devices">ဤစက်ပစ္စည်းများ ချိတ်ဆက်ထားစဉ် ဖုန်းစပီကာ</string>
     <string name="summary_pref_speaker_devices_none">မရှိ</string>
     <string name="summary_pref_speaker_devices_no_devices">Bluetooth သို့မဟုတ် ကြိုးတပ်ကိရိယာများ မချိတ်ဆက်ရသေးပါ</string>
     <string name="pref_reduce_window_delay_summary">အန်နီမေးရှင်းများ ပိတ်ထားသည့်အခါ SandFly သည် မျက်နှာပြင်အသစ်များကို ပိုမြန်စွာ ဖတ်သည်။ ၎င်းသည် ဖုန်းတစ်ခုလုံးအတွက် အန်နီမေးရှင်းများကို ပိတ်သည်။</string>
@@ -2862,8 +2860,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, ပြင်ပြီး</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, ပြင်ဆင်ချက် ပြန်ဖျက်ပြီး</string>
     <string name="word_suggestions_hint">ရွေးရန် အပေါ် သို့မဟုတ် အောက်သို့ ပွတ်ဆွဲပြီး ရိုက်ထည့်ရန် နှစ်ကြိမ်ပုတ်ပါ</string>
-    <string name="title_pref_cyrillic_text_recognition">စီရီလစ်စာ ဖော်ထုတ်ခြင်း</string>
-    <string name="cyrillic_text_model_missing"><xliff:g id="language" example="Russian">%1$s</xliff:g> အတွက် စာသားဖော်ထုတ်မော်ဒယ် မရှိပါ။ ပုံနှင့် စခရင် ရှင်းလင်းချက်များ၊ စီရီလစ်စာ ဖော်ထုတ်ခြင်း တွင် ဒေါင်းလုဒ်လုပ်ပါ။</string>
     <string name="cyrillic_text_model_error_http">ဒေါင်းလုဒ်ဆာဗာက တောင်းဆိုချက်ကို လက်မခံပါ။ နောက်မှ ထပ်စမ်းပါ။</string>
     <string name="title_pref_announce_caller">ခေါ်ဆိုသူကို ကြေညာရန်</string>
     <string name="announce_caller_once">တစ်ကြိမ်</string>

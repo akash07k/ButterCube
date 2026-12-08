@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1,5 cm</string>
   <string name="value_single_tap_distance_20mm">2 cm</string>
   <string name="title_pref_single_tap_within_tap_time">Enkratni dotik samo v času med dotiki</string>
-  <string name="message_focus_delay_single_tap">Pri zakasnitvi %1$s se vklopi Enkratni dotik za aktiviranje: dotik elementa v fokusu ali blizu njega izvede ukaz za dvakratni dotik.</string>
   <string name="pref_verbosity_title">Raven podrobnosti</string>
   <string name="pref_punctuation_title">Izgovarjanje ločil in simbolov</string>
   <string name="title_pref_category_manage_focus_indicator">Indikator fokusa</string>
@@ -1569,7 +1568,6 @@
     <string name="value_audio_output_device_wired_headphones">Žične slušalke</string>
     <string name="value_audio_output_device_usb_headset">USB slušalke</string>
     <string name="value_audio_output_device_usb_device">Zvočna naprava USB</string>
-    <string name="title_pref_speaker_devices">Telefonski zvočnik s temi napravami</string>
     <string name="summary_pref_speaker_devices_none">Brez</string>
     <string name="summary_pref_speaker_devices_no_devices">Nobena Bluetooth ali žična naprava še ni povezana</string>
     <string name="pref_reduce_window_delay_summary">SandFly hitreje bere nove zaslone, ko so animacije izklopljene. To izklopi animacije za celoten telefon.</string>
@@ -2891,8 +2889,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, popravljeno</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, popravek razveljavljen</string>
     <string name="word_suggestions_hint">Povlecite navzgor ali navzdol za izbiro, nato se dvakrat dotaknite za vnos</string>
-    <string name="title_pref_cyrillic_text_recognition">Prepoznavanje besedila v cirilici</string>
-    <string name="cyrillic_text_model_missing">Za jezik <xliff:g id="language" example="Russian">%1$s</xliff:g> ni modela za prepoznavanje besedila. Prenesite ga v razdelku Opisi slik in zaslona, Prepoznavanje besedila v cirilici.</string>
     <string name="cyrillic_text_model_error_http">Strežnik za prenos ni sprejel zahteve. Poskusite znova pozneje.</string>
     <string name="title_pref_announce_caller">Napovedovanje klicatelja</string>
     <string name="announce_caller_once">Enkrat</string>

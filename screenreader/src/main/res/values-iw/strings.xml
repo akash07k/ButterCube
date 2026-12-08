@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1.5 ס״מ</string>
   <string name="value_single_tap_distance_20mm">2 ס״מ</string>
   <string name="title_pref_single_tap_within_tap_time">לחיצה אחת רק בתוך הזמן בין הקשות</string>
-  <string name="message_focus_delay_single_tap">כשנבחר %1$s, ההגדרה \"הפעלה בלחיצה אחת\" מופעלת: לחיצה על הפריט שבמיקוד או לידו מפעילה את הפקודה של לחיצה כפולה.</string>
   <string name="pref_verbosity_title">דרגת מלל</string>
   <string name="pref_punctuation_title">הקראת סימני הפיסוק והסמלים</string>
   <string name="title_pref_category_manage_focus_indicator">מחוון מיקוד</string>
@@ -1565,7 +1564,6 @@
     <string name="value_audio_output_device_wired_headphones">אוזניות חוטיות</string>
     <string name="value_audio_output_device_usb_headset">אוזניות USB</string>
     <string name="value_audio_output_device_usb_device">מכשיר שמע USB</string>
-    <string name="title_pref_speaker_devices">רמקול טלפון עם מכשירים אלה</string>
     <string name="summary_pref_speaker_devices_none">ללא</string>
     <string name="summary_pref_speaker_devices_no_devices">לא מחוברים עדיין מכשירים Bluetooth או קוויים</string>
     <string name="pref_reduce_window_delay_summary">SandFly קורא מסכים חדשים מהר יותר כאשר אנימציות כבויות. זה מכבה אנימציות עבור כל הטלפון.</string>
@@ -2880,8 +2878,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, תוקן</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, התיקון בוטל</string>
     <string name="word_suggestions_hint">מחליקים למעלה או למטה כדי לבחור, ואז מקישים פעמיים כדי להקליד</string>
-    <string name="title_pref_cyrillic_text_recognition">זיהוי טקסט קירילי</string>
-    <string name="cyrillic_text_model_missing">אין מודל לזיהוי טקסט עבור <xliff:g id="language" example="Russian">%1$s</xliff:g>. יש להוריד אותו ב: תיאורי תמונות ומסך, זיהוי טקסט קירילי.</string>
     <string name="cyrillic_text_model_error_http">שרת ההורדה לא קיבל את הבקשה. יש לנסות שוב מאוחר יותר.</string>
     <string name="title_pref_announce_caller">הכרזה על המתקשר</string>
     <string name="announce_caller_once">פעם אחת</string>

@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1,5 см</string>
   <string name="value_single_tap_distance_20mm">2 см</string>
   <string name="title_pref_single_tap_within_tap_time">Адзін дотык толькі ў межах часу паміж націсканнямі</string>
-  <string name="message_focus_delay_single_tap">Калі выбрана %1$s, уключаецца «Актывізацыя адным дотыкам»: дотык да элемента ў фокусе або побач з ім выконвае каманду двайнога дотыку.</string>
   <string name="pref_verbosity_title">Дэталізацыя</string>
   <string name="pref_punctuation_title">Агучваць знакі прыпынку і сімвалы</string>
   <string name="title_pref_category_manage_focus_indicator">Індыкатар фокуса</string>
@@ -1458,7 +1457,6 @@
     <string name="value_audio_output_device_wired_headphones">Правадныя навушнікі</string>
     <string name="value_audio_output_device_usb_headset">Гарнітура USB</string>
     <string name="value_audio_output_device_usb_device">Аўдыяпрылада USB</string>
-    <string name="title_pref_speaker_devices">Дынамік тэлефона з гэтымі прыладамі</string>
     <string name="summary_pref_speaker_devices_none">Няма</string>
     <string name="summary_pref_speaker_devices_no_devices">Яшчэ не падключалася ніводная прылада Bluetooth або правадная прылада</string>
     <string name="pref_reduce_window_delay_summary">Калі анімацыя выключана, SandFly хутчэй чытае новыя экраны. Анімацыя выключаецца для ўсяго тэлефона.</string>
@@ -2889,8 +2887,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, выпраўлена</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, выпраўленне скасавана</string>
     <string name="word_suggestions_hint">Правядзіце пальцам уверх або ўніз, каб выбраць, затым двойчы націсніце, каб увесці</string>
-    <string name="title_pref_cyrillic_text_recognition">Распазнаванне кірылічнага тэксту</string>
-    <string name="cyrillic_text_model_missing">Няма мадэлі распазнавання тэксту для мовы: <xliff:g id="language" example="Russian">%1$s</xliff:g>. Спампуйце яе ў раздзеле «Апісанні відарысаў і экрана», «Распазнаванне кірылічнага тэксту».</string>
     <string name="cyrillic_text_model_error_http">Сервер для спампоўвання не прыняў запыт. Паспрабуйце пазней.</string>
     <string name="title_pref_announce_caller">Агучваць абанента</string>
     <string name="announce_caller_once">Адзін раз</string>

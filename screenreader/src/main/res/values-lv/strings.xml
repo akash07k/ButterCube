@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1,5 cm</string>
   <string name="value_single_tap_distance_20mm">2 cm</string>
   <string name="title_pref_single_tap_within_tap_time">Viens pieskāriens tikai laikā starp pieskārieniem</string>
-  <string name="message_focus_delay_single_tap">Ja izvēlēts %1$s, tiek ieslēgts iestatījums “Aktivizēt ar vienu pieskārienu”: pieskaroties fokusētajam vienumam vai tā tuvumā, tiek izpildīta dubultskāriena komanda.</string>
   <string name="pref_verbosity_title">Detalizētība</string>
   <string name="pref_punctuation_title">Izrunāt pieturzīmes un simbolus</string>
   <string name="title_pref_category_manage_focus_indicator">Fokusa indikators</string>
@@ -1566,7 +1565,6 @@
     <string name="value_audio_output_device_wired_headphones">Vadu austiņas</string>
     <string name="value_audio_output_device_usb_headset">USB austiņas</string>
     <string name="value_audio_output_device_usb_device">USB audio ierīce</string>
-    <string name="title_pref_speaker_devices">Tālruņa skaļrunis ar šīm ierīcēm</string>
     <string name="summary_pref_speaker_devices_none">Nav</string>
     <string name="summary_pref_speaker_devices_no_devices">Vēl nav pievienota neviena Bluetooth vai vadu ierīce</string>
     <string name="pref_reduce_window_delay_summary">SandFly nolasa jaunus ekrānus ātrāk, ja animācijas ir izslēgtas. Tas izslēdz animācijas visam tālrunim.</string>
@@ -2863,8 +2861,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, izlabots</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, labojums atcelts</string>
     <string name="word_suggestions_hint">Velciet uz augšu vai uz leju, lai izvēlētos, pēc tam veiciet dubultskārienu, lai ievadītu</string>
-    <string name="title_pref_cyrillic_text_recognition">Kirilicas teksta atpazīšana</string>
-    <string name="cyrillic_text_model_missing">Nav teksta atpazīšanas modeļa valodai <xliff:g id="language" example="Russian">%1$s</xliff:g>. Lejupielādējiet to sadaļā Attēlu un ekrāna apraksti, Kirilicas teksta atpazīšana.</string>
     <string name="cyrillic_text_model_error_http">Lejupielādes serveris nepieņēma pieprasījumu. Mēģiniet vēlāk vēlreiz.</string>
     <string name="title_pref_announce_caller">Paziņot zvanītāju</string>
     <string name="announce_caller_once">Vienreiz</string>

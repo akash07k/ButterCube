@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">۱٫۵ سانتی‌متر</string>
   <string name="value_single_tap_distance_20mm">۲ سانتی‌متر</string>
   <string name="title_pref_single_tap_within_tap_time">تک‌ضرب فقط در زمان بین تک‌ضرب‌ها</string>
-  <string name="message_focus_delay_single_tap">با %1$s، «فعال کردن با تک‌ضربه» روشن می‌شود: تک‌ضرب روی مورد متمرکزشده یا نزدیک آن، فرمان دو تک‌ضرب را اجرا می‌کند.</string>
   <string name="pref_verbosity_title">سطح جزئیات</string>
   <string name="pref_punctuation_title">خواندن نشان‌ها و نشانه‌های سجاوندی</string>
   <string name="title_pref_category_manage_focus_indicator">نشانگر کانونی کردن</string>
@@ -1465,7 +1464,6 @@
   <string name="value_audio_output_device_wired_headphones">هدفون سیمی</string>
   <string name="value_audio_output_device_usb_headset">‏هدست USB</string>
   <string name="value_audio_output_device_usb_device">‏دستگاه صوتی USB</string>
-  <string name="title_pref_speaker_devices">بلندگوی تلفن با این دستگاه‌ها</string>
   <string name="summary_pref_speaker_devices_none">هیچ‌کدام</string>
   <string name="summary_pref_speaker_devices_no_devices">هنوز هیچ دستگاه بلوتوث یا سیمی متصل نشده است</string>
   <string name="pref_reduce_window_delay_summary">‏وقتی پویانمایی‌ها خاموش باشند، SandFly صفحه‌های جدید را سریع‌تر می‌خواند. این کار پویانمایی‌ها را برای کل تلفن خاموش می‌کند.</string>
@@ -2953,8 +2951,6 @@
   <string name="sandfly_keyboard_correction_undone">
     <ns0:g id="word" example="recieve">%1$s</ns0:g>، تصحیح لغو شد</string>
   <string name="word_suggestions_hint">برای انتخاب، تند به‌بالا یا به‌پایین بکشید، سپس برای تایپ دو تک‌ضرب بزنید</string>
-  <string name="title_pref_cyrillic_text_recognition">تشخیص متن سیریلیک</string>
-  <string name="cyrillic_text_model_missing">مدل تشخیص متن برای <ns0:g id="language" example="Russian">%1$s</ns0:g> نیست. آن را در توصیف تصویر و صفحه، تشخیص متن سیریلیک بارگیری کنید.</string>
   <string name="cyrillic_text_model_error_http">سرور بارگیری درخواست را نپذیرفت. بعداً دوباره امتحان کنید.</string>
   <string name="title_pref_announce_caller">اعلام تماس‌گیرنده</string>
   <string name="announce_caller_once">یک بار</string>

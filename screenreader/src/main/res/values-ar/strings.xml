@@ -173,7 +173,6 @@
   <string name="value_single_tap_distance_15mm">‫١,٥ سم</string>
   <string name="value_single_tap_distance_20mm">٢ سم</string>
   <string name="title_pref_single_tap_within_tap_time">النقرة الواحدة فقط خلال الوقت بين النقرات</string>
-  <string name="message_focus_delay_single_tap">عند اختيار %1$s، يتم تفعيل «نقرة واحدة لتفعيل العنصر»: النقر على العنصر محلّ التركيز أو بالقرب منه ينفّذ أمر النقر مرتين.</string>
   <string name="pref_verbosity_title">الإسهاب</string>
   <string name="pref_punctuation_title">قول علامات الترقيم والرموز</string>
   <string name="title_pref_category_manage_focus_indicator">مؤشر التركيز</string>
@@ -1531,7 +1530,6 @@
         <item quantity="other">%d إشعار</item>
     </plurals>
     <string name="edge_gestures_title">الحواف</string>
-    <string name="title_pref_speaker_devices">مكبّر صوت الهاتف مع هذه الأجهزة</string>
     <string name="summary_pref_speaker_devices_none">لا شيء</string>
     <string name="summary_pref_speaker_devices_no_devices">لم يتم توصيل أي أجهزة Bluetooth أو أجهزة سلكية بعد</string>
     <string name="shortcut_title_open_app">فتح تطبيق</string>
@@ -2914,8 +2912,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>، تم التصحيح</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>، تم التراجع عن التصحيح</string>
     <string name="word_suggestions_hint">مرّر لأعلى أو لأسفل للاختيار، ثم انقر مرتين للكتابة</string>
-    <string name="title_pref_cyrillic_text_recognition">التعرّف على النص السيريلي</string>
-    <string name="cyrillic_text_model_missing">لا يوجد نموذج للتعرّف على النص للغة <xliff:g id="language" example="Russian">%1$s</xliff:g>. نزِّله من أوصاف الصور والشاشة، التعرّف على النص السيريلي.</string>
     <string name="cyrillic_text_model_error_http">لم يقبل خادم التنزيل الطلب. حاول مرة أخرى لاحقًا.</string>
     <string name="title_pref_announce_caller">الإعلان عن المتصل</string>
     <string name="announce_caller_once">مرة واحدة</string>

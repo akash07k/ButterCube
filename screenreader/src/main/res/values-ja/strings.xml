@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1.5 cm</string>
   <string name="value_single_tap_distance_20mm">2 cm</string>
   <string name="title_pref_single_tap_within_tap_time">タップする間隔内のみシングルタップ</string>
-  <string name="message_focus_delay_single_tap">%1$s の場合、「シングルタップで有効化」がオンになります。フォーカスのあるアイテムまたはその近くをタップするとダブルタップのコマンドを実行します。</string>
   <string name="pref_verbosity_title">読み上げの詳細設定</string>
   <string name="pref_punctuation_title">句読点と記号を読み上げる</string>
   <string name="title_pref_category_manage_focus_indicator">フォーカスインジケーター</string>
@@ -1558,7 +1557,6 @@
     <string name="value_audio_output_device_wired_headphones">有線ヘッドフォン</string>
     <string name="value_audio_output_device_usb_headset">USB ヘッドセット</string>
     <string name="value_audio_output_device_usb_device">USB オーディオデバイス</string>
-    <string name="title_pref_speaker_devices">これらのデバイスの接続時はスマートフォンのスピーカー</string>
     <string name="summary_pref_speaker_devices_none">なし</string>
     <string name="summary_pref_speaker_devices_no_devices">Bluetooth または有線デバイスがまだ接続されていません</string>
     <string name="pref_reduce_window_delay_summary">SandFly は、アニメーションがオフのときに新しい画面をより速く読み取ります。これにより、電話全体のアニメーションがオフになります。</string>
@@ -2860,8 +2858,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>、修正しました</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>、修正を取り消しました</string>
     <string name="word_suggestions_hint">上下にスワイプして選択し、ダブルタップして入力します</string>
-    <string name="title_pref_cyrillic_text_recognition">キリル文字のテキスト認識</string>
-    <string name="cyrillic_text_model_missing"><xliff:g id="language" example="Russian">%1$s</xliff:g> のテキスト認識モデルがありません。「画像と画面の説明」の「キリル文字のテキスト認識」でダウンロードしてください。</string>
     <string name="cyrillic_text_model_error_http">ダウンロード サーバーがリクエストを受け付けませんでした。しばらくしてからもう一度お試しください。</string>
     <string name="title_pref_announce_caller">発信者を読み上げる</string>
     <string name="announce_caller_once">1 回</string>

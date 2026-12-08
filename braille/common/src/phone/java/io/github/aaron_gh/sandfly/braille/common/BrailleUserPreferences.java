@@ -76,6 +76,8 @@ public class BrailleUserPreferences {
   private static final boolean SPEAK_SUBMITTING_DEFAULT = true;
   private static final boolean KEEP_OPEN_AFTER_SENDING_DEFAULT = false;
   private static final boolean ANNOUNCE_FIELD_SUGGESTIONS_DEFAULT = true;
+  private static final boolean WORD_SUGGESTIONS_DEFAULT = false;
+  private static final boolean NEXT_WORD_SUGGESTIONS_DEFAULT = false;
   private static final boolean RETURN_TO_PREVIOUS_KEYBOARD_DEFAULT = false;
   private static final boolean CAPITALIZE_SENTENCES_DEFAULT = false;
   private static final boolean QUICK_CALIBRATION_DEFAULT = true;
@@ -431,6 +433,44 @@ public class BrailleUserPreferences {
         .edit()
         .putBoolean(
             context.getString(R.string.pref_brailleime_announce_field_suggestions), announce)
+        .apply();
+  }
+
+  /**
+   * Reads whether the autocomplete suggestion gestures of the braille keyboard go through word
+   * suggestions for the word typed where the app shows no suggestions.
+   */
+  public static boolean readWordSuggestions(Context context) {
+    return getSharedPreferences(context, BRAILLE_SHARED_PREFS_FILENAME)
+        .getBoolean(
+            context.getString(R.string.pref_brailleime_word_suggestions),
+            WORD_SUGGESTIONS_DEFAULT);
+  }
+
+  /** Writes whether the braille keyboard has word suggestions. */
+  public static void writeWordSuggestions(Context context, boolean on) {
+    getSharedPreferences(context, BRAILLE_SHARED_PREFS_FILENAME)
+        .edit()
+        .putBoolean(context.getString(R.string.pref_brailleime_word_suggestions), on)
+        .apply();
+  }
+
+  /**
+   * Reads whether word suggestions offer the words most likely to come next where no word is
+   * typed before the cursor.
+   */
+  public static boolean readNextWordSuggestions(Context context) {
+    return getSharedPreferences(context, BRAILLE_SHARED_PREFS_FILENAME)
+        .getBoolean(
+            context.getString(R.string.pref_brailleime_next_word_suggestions),
+            NEXT_WORD_SUGGESTIONS_DEFAULT);
+  }
+
+  /** Writes whether the braille keyboard has next word suggestions. */
+  public static void writeNextWordSuggestions(Context context, boolean on) {
+    getSharedPreferences(context, BRAILLE_SHARED_PREFS_FILENAME)
+        .edit()
+        .putBoolean(context.getString(R.string.pref_brailleime_next_word_suggestions), on)
         .apply();
   }
 

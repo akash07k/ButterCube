@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1,5 cm</string>
   <string name="value_single_tap_distance_20mm">2 cm</string>
   <string name="title_pref_single_tap_within_tap_time">Nhấn một lần chỉ trong thời gian giữa các lần nhấn</string>
-  <string name="message_focus_delay_single_tap">Với %1$s, “Nhấn một lần để kích hoạt” sẽ bật: một lần nhấn trên hoặc gần mục được lấy tiêu điểm sẽ chạy lệnh của thao tác nhấn đúp.</string>
   <string name="pref_verbosity_title">Độ chi tiết</string>
   <string name="pref_punctuation_title">Đọc dấu câu và ký hiệu</string>
   <string name="title_pref_category_manage_focus_indicator">Chỉ báo lấy tiêu điểm</string>
@@ -1542,7 +1541,6 @@
     <string name="value_audio_output_device_wired_headphones">Tai nghe có dây</string>
     <string name="value_audio_output_device_usb_headset">Tai nghe USB</string>
     <string name="value_audio_output_device_usb_device">Thiết bị âm thanh USB</string>
-    <string name="title_pref_speaker_devices">Dùng loa điện thoại với các thiết bị này</string>
     <string name="summary_pref_speaker_devices_none">Không có</string>
     <string name="summary_pref_speaker_devices_no_devices">Chưa kết nối thiết bị Bluetooth hoặc có dây nào</string>
     <string name="pref_reduce_window_delay_summary">SandFly đọc màn hình mới nhanh hơn khi tắt hiệu ứng động. Thao tác này tắt hiệu ứng động trên toàn bộ điện thoại.</string>
@@ -2858,8 +2856,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, đã sửa</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, đã hoàn tác việc sửa</string>
     <string name="word_suggestions_hint">Vuốt lên hoặc xuống để chọn, sau đó nhấn đúp để nhập</string>
-    <string name="title_pref_cyrillic_text_recognition">Nhận dạng văn bản chữ Kirin</string>
-    <string name="cyrillic_text_model_missing">Chưa có mô hình nhận dạng văn bản cho <xliff:g id="language" example="Russian">%1$s</xliff:g>. Hãy tải xuống trong Mô tả hình ảnh và màn hình, Nhận dạng văn bản chữ Kirin.</string>
     <string name="cyrillic_text_model_error_http">Máy chủ tải xuống không chấp nhận yêu cầu. Hãy thử lại sau.</string>
     <string name="title_pref_announce_caller">Thông báo người gọi</string>
     <string name="announce_caller_once">Một lần</string>

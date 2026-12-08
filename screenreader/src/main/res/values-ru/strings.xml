@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1,5 см</string>
   <string name="value_single_tap_distance_20mm">2 см</string>
   <string name="title_pref_single_tap_within_tap_time">Одно нажатие только в пределах интервала между нажатиями</string>
-  <string name="message_focus_delay_single_tap">При значении %1$s включается параметр «Активировать одним нажатием»: нажатие на выбранный элемент или рядом с ним выполняет команду двойного нажатия.</string>
   <string name="pref_verbosity_title">Детализация</string>
   <string name="pref_punctuation_title">Озвучивать знаки пунктуации и символы</string>
   <string name="title_pref_category_manage_focus_indicator">Индикатор фокуса</string>
@@ -1640,7 +1639,6 @@
     <string name="quick_settings_removed">%1$s удалено</string>
     <string name="edge_gestures_title">Края</string>
     <string name="title_pref_vibration_strength">Сила вибрации</string>
-    <string name="title_pref_speaker_devices">Динамик телефона с этими устройствами</string>
     <string name="summary_pref_speaker_devices_none">Нет</string>
     <string name="summary_pref_speaker_devices_no_devices">Пока нет подключённых Bluetooth- или проводных устройств</string>
     <string name="shortcut_title_open_app">Открыть приложение</string>
@@ -2895,8 +2893,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, исправлено</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, исправление отменено</string>
     <string name="word_suggestions_hint">Проведите вверх или вниз для выбора, затем дважды коснитесь для ввода</string>
-    <string name="title_pref_cyrillic_text_recognition">Распознавание кириллического текста</string>
-    <string name="cyrillic_text_model_missing">Нет модели распознавания текста для языка «<xliff:g id="language" example="Russian">%1$s</xliff:g>». Скачайте её в разделе Описания изображений и экрана, Распознавание кириллического текста.</string>
     <string name="cyrillic_text_model_error_http">Сервер загрузки не принял запрос. Повторите попытку позже.</string>
     <string name="title_pref_announce_caller">Объявлять звонящего</string>
     <string name="announce_caller_once">Один раз</string>

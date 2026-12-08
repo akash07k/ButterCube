@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1.5 cm</string>
   <string name="value_single_tap_distance_20mm">2 cm</string>
   <string name="title_pref_single_tap_within_tap_time">Ukuthepha kanye ngaphakathi kwesikhathi phakathi kokuthepha kuphela</string>
-  <string name="message_focus_delay_single_tap">Uma ukhetha %1$s, okuthi “Thepha kanye ukuze usebenzise” kuyavuleka: ukuthepha entweni okugxilwe kuyo noma eduze kwayo kusebenzisa umyalo wokuthepha kabili.</string>
   <string name="pref_verbosity_title">I-Verbosity</string>
   <string name="pref_punctuation_title">Khuluma izimpawu zokuloba nezimpawu</string>
   <string name="title_pref_category_manage_focus_indicator">Inkomba yokugxila</string>
@@ -1561,7 +1560,6 @@
     <string name="value_audio_output_device_wired_headphones">Ama-headphone anentambo</string>
     <string name="value_audio_output_device_usb_headset">USB ihedisethi</string>
     <string name="value_audio_output_device_usb_device">Idivayisi yomsindo ye-USB</string>
-    <string name="title_pref_speaker_devices">Isipikha sefoni uma kuxhunywe lawa madivayisi</string>
     <string name="summary_pref_speaker_devices_none">Lutho</string>
     <string name="summary_pref_speaker_devices_no_devices">Awekho amadivayisi e-Bluetooth noma anentambo axhunyiwe okwamanje</string>
     <string name="pref_reduce_window_delay_summary">SandFly ifunda izikrini ezintsha ngokushesha uma ukugqwayiza kuvaliwe. Lokhu kuvala ukugqwayiza kwayo yonke ifoni.</string>
@@ -2869,8 +2867,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, kulungisiwe</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, ukulungisa kuhlehlisiwe</string>
     <string name="word_suggestions_hint">Swayiphela phezulu noma phansi ukuze ukhethe, bese uthepha kabili ukuze uthayiphe</string>
-    <string name="title_pref_cyrillic_text_recognition">Ukubona umbhalo weCyrillic</string>
-    <string name="cyrillic_text_model_missing">Alukho imodeli yokubona umbhalo ye-<xliff:g id="language" example="Russian">%1$s</xliff:g>. Ilande ku-Izincazelo zezithombe nezesikrini, Ukubona umbhalo weCyrillic.</string>
     <string name="cyrillic_text_model_error_http">Iseva yokulanda ayamukelanga isicelo. Zama futhi ngemva kwesikhathi.</string>
     <string name="title_pref_announce_caller">Memezela ofonayo</string>
     <string name="announce_caller_once">Kanye</string>

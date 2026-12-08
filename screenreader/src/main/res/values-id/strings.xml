@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1,5 cm</string>
   <string name="value_single_tap_distance_20mm">2 cm</string>
   <string name="title_pref_single_tap_within_tap_time">Satu ketukan hanya dalam waktu antara ketukan</string>
-  <string name="message_focus_delay_single_tap">Dengan setelan %1$s, “Satu ketukan untuk mengaktifkan” diaktifkan: ketukan pada atau di dekat item yang difokuskan menjalankan perintah ketuk dua kali.</string>
   <string name="pref_verbosity_title">Panjang respons</string>
   <string name="pref_punctuation_title">Ucapkan tanda baca dan simbol</string>
   <string name="title_pref_category_manage_focus_indicator">Indikator fokus</string>
@@ -1561,7 +1560,6 @@
     <string name="value_audio_output_device_wired_headphones">Headphone berkabel</string>
     <string name="value_audio_output_device_usb_headset">Headset USB</string>
     <string name="value_audio_output_device_usb_device">Perangkat audio USB</string>
-    <string name="title_pref_speaker_devices">Speaker ponsel dengan perangkat ini</string>
     <string name="summary_pref_speaker_devices_none">Tidak ada</string>
     <string name="summary_pref_speaker_devices_no_devices">Belum ada perangkat Bluetooth atau kabel yang terhubung</string>
     <string name="pref_reduce_window_delay_summary">SandFly membacakan layar baru lebih cepat saat animasi nonaktif. Setelan ini menonaktifkan animasi untuk seluruh ponsel.</string>
@@ -2862,8 +2860,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, dikoreksi</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, koreksi diurungkan</string>
     <string name="word_suggestions_hint">Geser ke atas atau bawah untuk memilih, lalu ketuk dua kali untuk mengetik</string>
-    <string name="title_pref_cyrillic_text_recognition">Pengenalan teks Sirilik</string>
-    <string name="cyrillic_text_model_missing">Tidak ada model pengenalan teks untuk <xliff:g id="language" example="Russian">%1$s</xliff:g>. Unduh di Deskripsi gambar dan layar, Pengenalan teks Sirilik.</string>
     <string name="cyrillic_text_model_error_http">Server unduhan tidak menerima permintaan. Coba lagi nanti.</string>
     <string name="title_pref_announce_caller">Umumkan penelepon</string>
     <string name="announce_caller_once">Sekali</string>

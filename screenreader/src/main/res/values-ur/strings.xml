@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1.5 سینٹی میٹر</string>
   <string name="value_single_tap_distance_20mm">2 سینٹی میٹر</string>
   <string name="title_pref_single_tap_within_tap_time">ایک بار تھپتھپانا صرف ٹیپ کے درمیان کے وقت کے اندر</string>
-  <string name="message_focus_delay_single_tap">%1$s منتخب کرنے پر “فعال کرنے کیلئے ایک بار تھپتھپائيں” آن ہو جاتا ہے: فوکس کیے گئے آئٹم پر یا اس کے قریب تھپتھپانے سے دو بار تھپتھپانے کی کمانڈ چلتی ہے۔</string>
   <string name="pref_verbosity_title">طوالت بیانی</string>
   <string name="pref_punctuation_title">رموز اوقاف اور علامات بولیں</string>
   <string name="title_pref_category_manage_focus_indicator">فوکس اشارے</string>
@@ -1561,7 +1560,6 @@
     <string name="value_audio_output_device_wired_headphones">وائرڈ ہیڈ فون</string>
     <string name="value_audio_output_device_usb_headset">USB ہیڈسیٹ</string>
     <string name="value_audio_output_device_usb_device">USB آڈیو ڈیوائس</string>
-    <string name="title_pref_speaker_devices">ان آلات کے ساتھ فون اسپیکر</string>
     <string name="summary_pref_speaker_devices_none">کوئی نہیں</string>
     <string name="summary_pref_speaker_devices_no_devices">ابھی تک کوئی Bluetooth یا وائرڈ ڈیوائسز منسلک نہیں ہیں</string>
     <string name="pref_reduce_window_delay_summary">SandFly متحرک تصاویر بند ہونے پر نئی اسکرینوں کو تیزی سے پڑھتا ہے۔ یہ پورے فون کے لیے متحرک تصاویر کو بند کر دیتا ہے۔</string>
@@ -2869,8 +2867,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>، درست کیا گیا</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>، درستی منسوخ کی گئی</string>
     <string name="word_suggestions_hint">منتخب کرنے کے لیے اوپر یا نیچے سوائپ کریں، پھر ٹائپ کرنے کے لیے دو بار تھپتھپائیں</string>
-    <string name="title_pref_cyrillic_text_recognition">سیریلک ٹیکسٹ کی شناخت</string>
-    <string name="cyrillic_text_model_missing"><xliff:g id="language" example="Russian">%1$s</xliff:g> کے لیے ٹیکسٹ کی شناخت کا ماڈل موجود نہیں ہے۔ اسے تصویر اور اسکرین کی تفصیلات، سیریلک ٹیکسٹ کی شناخت میں ڈاؤن لوڈ کریں۔</string>
     <string name="cyrillic_text_model_error_http">ڈاؤن لوڈ سرور نے درخواست قبول نہیں کی۔ بعد میں دوبارہ کوشش کریں۔</string>
     <string name="title_pref_announce_caller">کال کرنے والے کا اعلان کریں</string>
     <string name="announce_caller_once">ایک بار</string>

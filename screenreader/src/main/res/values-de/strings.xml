@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1,5 cm</string>
   <string name="value_single_tap_distance_20mm">2 cm</string>
   <string name="title_pref_single_tap_within_tap_time">Einmaliges Tippen nur innerhalb der Zeit zwischen Tippen</string>
-  <string name="message_focus_delay_single_tap">Bei %1$s wird „Zum Aktivieren einmal tippen“ aktiviert: Tippen auf das fokussierte Element oder in seine Nähe führt den Doppeltippen-Befehl aus.</string>
   <string name="pref_verbosity_title">Ausführlichkeit</string>
   <string name="pref_punctuation_title">Satzzeichen und Symbole vorlesen</string>
   <string name="title_pref_category_manage_focus_indicator">Fokusanzeige</string>
@@ -1458,7 +1457,6 @@
     <string name="value_audio_output_device_wired_headphones">Kabelgebundene Kopfhörer</string>
     <string name="value_audio_output_device_usb_headset">USB-Headset</string>
     <string name="value_audio_output_device_usb_device">USB-Audiogerät</string>
-    <string name="title_pref_speaker_devices">Smartphone-Lautsprecher bei diesen Geräten</string>
     <string name="summary_pref_speaker_devices_none">Keine</string>
     <string name="summary_pref_speaker_devices_no_devices">Noch keine Bluetooth- oder Kabelgeräte verbunden</string>
     <string name="pref_reduce_window_delay_summary">SandFly liest neue Bildschirme schneller vor, wenn Animationen deaktiviert sind. Dadurch werden Animationen auf dem gesamten Smartphone deaktiviert.</string>
@@ -2870,8 +2868,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, korrigiert</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, Korrektur rückgängig gemacht</string>
     <string name="word_suggestions_hint">Wische nach oben oder unten, um auszuwählen, und tippe dann doppelt, um einzugeben</string>
-    <string name="title_pref_cyrillic_text_recognition">Texterkennung für kyrillische Schrift</string>
-    <string name="cyrillic_text_model_missing">Kein Texterkennungsmodell für <xliff:g id="language" example="Russian">%1$s</xliff:g>. Lade es unter Bild- und Bildschirmbeschreibungen, Texterkennung für kyrillische Schrift herunter.</string>
     <string name="cyrillic_text_model_error_http">Der Download-Server hat die Anfrage nicht akzeptiert. Versuche es später erneut.</string>
     <string name="title_pref_announce_caller">Anruferansage</string>
     <string name="announce_caller_once">Einmal</string>

@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1,5 cm</string>
   <string name="value_single_tap_distance_20mm">2 cm</string>
   <string name="title_pref_single_tap_within_tap_time">Ühekordne puudutus ainult puudutuste vahelise aja jooksul</string>
-  <string name="message_focus_delay_single_tap">Valikuga %1$s lülitub sisse „Üks puudutus aktiveerimiseks”: puudutus esile tõstetud üksusel või selle lähedal käivitab topeltpuudutuse käsu.</string>
   <string name="pref_verbosity_title">Paljusõnalisus</string>
   <string name="pref_punctuation_title">Loe ette kirjavahemärgid ja sümbolid</string>
   <string name="title_pref_category_manage_focus_indicator">Fookusenäidik</string>
@@ -1458,7 +1457,6 @@
     <string name="value_audio_output_device_wired_headphones">Juhtmega kõrvaklapid</string>
     <string name="value_audio_output_device_usb_headset">USB-peakomplekt</string>
     <string name="value_audio_output_device_usb_device">USB-heliseade</string>
-    <string name="title_pref_speaker_devices">Telefoni kõlar nende seadmetega</string>
     <string name="summary_pref_speaker_devices_none">Puudub</string>
     <string name="summary_pref_speaker_devices_no_devices">Ühtegi Bluetooth- ega juhtmega seadet pole veel ühendatud</string>
     <string name="pref_reduce_window_delay_summary">SandFly loeb uusi kuvasid kiiremini, kui animatsioonid on väljas. See lülitab animatsioonid välja kogu telefonis.</string>
@@ -2869,8 +2867,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, parandatud</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, parandus võetud tagasi</string>
     <string name="word_suggestions_hint">Valimiseks pühkige üles või alla, sisestamiseks topeltpuudutage</string>
-    <string name="title_pref_cyrillic_text_recognition">Kirillitsa tekstituvastus</string>
-    <string name="cyrillic_text_model_missing">Keele <xliff:g id="language" example="Russian">%1$s</xliff:g> tekstituvastusmudelit pole. Laadige see alla jaotises Pildi- ja ekraanikirjeldused, Kirillitsa tekstituvastus.</string>
     <string name="cyrillic_text_model_error_http">Allalaadimisserver ei aktsepteerinud taotlust. Proovige hiljem uuesti.</string>
     <string name="title_pref_announce_caller">Helistaja teatamine</string>
     <string name="announce_caller_once">Üks kord</string>

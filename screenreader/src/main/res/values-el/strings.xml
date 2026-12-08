@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1,5 εκ.</string>
   <string name="value_single_tap_distance_20mm">2 εκ.</string>
   <string name="title_pref_single_tap_within_tap_time">Μονό πάτημα μόνο εντός του χρόνου μεταξύ πατημάτων</string>
-  <string name="message_focus_delay_single_tap">Με τη ρύθμιση %1$s ενεργοποιείται η «Ενεργοποίηση με ένα πάτημα»: ένα πάτημα πάνω ή κοντά στο εστιασμένο στοιχείο εκτελεί την εντολή του διπλού πατήματος.</string>
   <string name="pref_verbosity_title">Έκταση</string>
   <string name="pref_punctuation_title">Εκφώνηση σημείων στίξης και συμβόλων</string>
   <string name="title_pref_category_manage_focus_indicator">Ένδειξη εστίασης</string>
@@ -1458,7 +1457,6 @@
     <string name="value_audio_output_device_wired_headphones">Ενσύρματα ακουστικά</string>
     <string name="value_audio_output_device_usb_headset">Ακουστικά USB με μικρόφωνο</string>
     <string name="value_audio_output_device_usb_device">Συσκευή ήχου USB</string>
-    <string name="title_pref_speaker_devices">Ηχείο τηλεφώνου με αυτές τις συσκευές</string>
     <string name="summary_pref_speaker_devices_none">Καμία</string>
     <string name="summary_pref_speaker_devices_no_devices">Δεν έχουν συνδεθεί ακόμη συσκευές Bluetooth ή ενσύρματες συσκευές</string>
     <string name="pref_reduce_window_delay_summary">Το SandFly διαβάζει πιο γρήγορα τις νέες οθόνες όταν οι κινούμενες εικόνες είναι απενεργοποιημένες. Απενεργοποιεί τις κινούμενες εικόνες σε όλο το τηλέφωνο.</string>
@@ -2869,8 +2867,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, διορθώθηκε</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, η διόρθωση αναιρέθηκε</string>
     <string name="word_suggestions_hint">Σύρετε προς τα επάνω ή προς τα κάτω για επιλογή και πατήστε δύο φορές για πληκτρολόγηση</string>
-    <string name="title_pref_cyrillic_text_recognition">Αναγνώριση κυριλλικού κειμένου</string>
-    <string name="cyrillic_text_model_missing">Δεν υπάρχει μοντέλο αναγνώρισης κειμένου για <xliff:g id="language" example="Russian">%1$s</xliff:g>. Κάντε λήψη του στις Περιγραφές εικόνας και οθόνης, Αναγνώριση κυριλλικού κειμένου.</string>
     <string name="cyrillic_text_model_error_http">Ο διακομιστής λήψης δεν αποδέχτηκε το αίτημα. Δοκιμάστε ξανά αργότερα.</string>
     <string name="title_pref_announce_caller">Ανακοίνωση καλούντος</string>
     <string name="announce_caller_once">Μία φορά</string>

@@ -80,7 +80,6 @@
   <string name="value_single_tap_distance_15mm">1,5 cm</string>
   <string name="value_single_tap_distance_20mm">2 cm</string>
   <string name="title_pref_single_tap_within_tap_time">Enkeltryck endast inom tiden mellan tryck</string>
-  <string name="message_focus_delay_single_tap">Med fördröjningen %1$s slås ”Aktivera genom att trycka en gång” på: ett tryck på eller nära objektet i fokus kör kommandot för dubbeltryck.</string>
   <string name="pref_verbosity_title">Detaljnivå</string>
   <string name="pref_punctuation_title">Läs upp skiljetecken och symboler</string>
   <string name="title_pref_category_manage_focus_indicator">Fokusindikator</string>
@@ -1561,7 +1560,6 @@
     <string name="value_audio_output_device_wired_headphones">Trådbundna hörlurar</string>
     <string name="value_audio_output_device_usb_headset">USB-headset</string>
     <string name="value_audio_output_device_usb_device">USB-ljudenhet</string>
-    <string name="title_pref_speaker_devices">Telefonhögtalare med dessa enheter</string>
     <string name="summary_pref_speaker_devices_none">Inget</string>
     <string name="summary_pref_speaker_devices_no_devices">Inga Bluetooth- eller trådbundna enheter anslutna ännu</string>
     <string name="pref_reduce_window_delay_summary">SandFly läser nya skärmar snabbare när animationer är avstängda. Detta stänger av animationer för hela telefonen.</string>
@@ -2869,8 +2867,6 @@
     <string name="sandfly_keyboard_corrected"><xliff:g id="word" example="receive">%1$s</xliff:g>, korrigerat</string>
     <string name="sandfly_keyboard_correction_undone"><xliff:g id="word" example="recieve">%1$s</xliff:g>, korrigering ångrad</string>
     <string name="word_suggestions_hint">Svep uppåt eller nedåt för att välja och tryck sedan två gånger för att skriva</string>
-    <string name="title_pref_cyrillic_text_recognition">Textigenkänning för kyrilliska</string>
-    <string name="cyrillic_text_model_missing">Ingen modell för textigenkänning för <xliff:g id="language" example="Russian">%1$s</xliff:g>. Hämta den i Bild- och skärmbeskrivningar, Textigenkänning för kyrilliska.</string>
     <string name="cyrillic_text_model_error_http">Nedladdningsservern godtog inte begäran. Försök igen senare.</string>
     <string name="title_pref_announce_caller">Meddela uppringare</string>
     <string name="announce_caller_once">En gång</string>
