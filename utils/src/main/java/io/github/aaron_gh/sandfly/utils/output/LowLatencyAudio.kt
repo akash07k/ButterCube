@@ -39,6 +39,8 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.abs
 
 /**
@@ -253,8 +255,12 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
     private val equalizer: SpeechEqualizer.Values?,
     private val expectsSound: Boolean,
     private val listener: StreamListener,
+    private val speed: Float,
+    private val pitch: Float,
   ) {
     private var resampler: SincResampler? = null
+    // Changes the speed and pitch of the engine's audio when either isn't 1.
+    private var sonic: Sonic? = null
     private var filter: SpeechEqualizer.Filter? = null
     private var inChannels = 1
     private var inRate = 0
@@ -289,6 +295,8 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
     private var lateSound = false
     // When onEngineQuiet was last reported, or 0 before.
     private var reportedQuietAt = 0L
+    // Whether the engine is made to wait for playback. See pace().
+    private var paced = false
 
     /** The engine started making this speech. */
     fun engineStarted() {
@@ -310,12 +318,28 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
      */
     internal fun reportIfEngineQuiet(now: Long) {
       if (ended || finished) return
+      // A paced engine waits while there is audio to play.
+      if (paced && framesWritten > framesPlayed) return
       val quiet = now - lastActivity
       if (quiet < ENGINE_QUIET_MS || now - reportedQuietAt < ENGINE_QUIET_MS) return
       reportedQuietAt = now
       LogUtils.d(TAG, "Speech %s got no audio for %d ms, calling the engine", id, quiet)
       callbacks.execute { listener.onEngineQuiet(id) }
     }
+
+    /**
+     * Marks the engine as made to wait for this stream's playback, so that it gives nothing while
+     * the stream has audio to play.
+     */
+    fun pace() {
+      synchronized(lock) { paced = true }
+    }
+
+    /** How much of this stream's audio is waiting to be played, in milliseconds. */
+    fun queuedMs(): Long = synchronized(lock) { (framesWritten - framesPlayed) * 1000 / sampleRate }
+
+    /** Whether the engine has given sound for this stream. */
+    fun hasSound(): Boolean = synchronized(lock) { heardSound }
 
     /** Whether the engine gave sound for this stream after it was dropped as stalled. */
     fun hadLateSound(): Boolean = synchronized(lock) { lateSound }
@@ -348,7 +372,38 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
         inEncoding = encoding
         resampler = built
         filter = builtFilter
+        sonic =
+          if (speed != 1f || pitch != 1f) {
+            Sonic(rate, channels).also {
+              it.speed = speed
+              it.pitch = pitch
+            }
+          } else {
+            null
+          }
       }
+    }
+
+    /** [floats] at [speed] and [pitch]. Called with [lock] held. */
+    private fun changed(floats: FloatArray): FloatArray {
+      val sonic = sonic ?: return floats
+      sonic.writeFloatToStream(floats, floats.size / inChannels)
+      return availableFromSonic(sonic)
+    }
+
+    /** The rest of the audio held by [sonic]. Called with [lock] held. */
+    private fun flushedFromSonic(): FloatArray {
+      val sonic = sonic ?: return FloatArray(0)
+      sonic.flushStream()
+      return availableFromSonic(sonic)
+    }
+
+    private fun availableFromSonic(sonic: Sonic): FloatArray {
+      val frames = sonic.samplesAvailable()
+      if (frames == 0) return FloatArray(0)
+      val out = FloatArray(frames * inChannels)
+      sonic.readFloatFromStream(out, frames)
+      return out
     }
 
     /** A piece of the engine's audio. */
@@ -386,7 +441,7 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
         inFrames += floats.size / inChannels
         if (!heardSound && floats.any { it != 0f }) heardSound = true
         if (!heardSound && inRate > 0 && inFrames * 1000 / inRate >= SILENT_MS) reportSilent()
-        add(toStereo(filtered(resampler.process(floats)), inChannels))
+        add(toStereo(filtered(resampler.process(changed(floats))), inChannels))
       }
     }
 
@@ -397,8 +452,13 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
     fun range(start: Int, end: Int, frame: Int) {
       synchronized(lock) {
         if (finished) return
+        // The engine's frame, before the speed change.
         val at =
-          if (frame > 0 && inRate > 0) frame.toLong() * sampleRate / inRate else framesWritten
+          if (frame > 0 && inRate > 0) {
+            (frame.toLong() * sampleRate / inRate / speed.toDouble()).toLong()
+          } else {
+            framesWritten
+          }
         ranges += longArrayOf(at, start.toLong(), end.toLong())
       }
     }
@@ -415,7 +475,10 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
         if (finished) return
         // A short utterance that is all silence, such as a pause or punctuation, says nothing
         // about whether the engine silenced its audio. Only SILENT_MS of silence does.
-        resampler?.let { add(toStereo(filtered(it.flush()), inChannels)) }
+        resampler?.let {
+          val rest = flushedFromSonic()
+          add(toStereo(filtered(it.process(rest) + it.flush()), inChannels))
+        }
         ended = true
         endedAt = SystemClock.uptimeMillis()
         wake()
@@ -582,7 +645,7 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
    * Opens a speech stream at [volume] from 0 to 1 and [pan] from -1, left, to 1, right, filtered by
    * [equalizer] values (see [SpeechEqualizer]) unless null. It plays once the streams before it have
    * finished. [expectsSound] tells whether the speech has letters or digits, and so should have
-   * sound.
+   * sound. The engine's audio is played at [speed] times its speed and [pitch] times its pitch.
    */
   fun openStream(
     id: String,
@@ -591,6 +654,8 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
     equalizer: SpeechEqualizer.Values?,
     expectsSound: Boolean,
     listener: StreamListener,
+    speed: Float,
+    pitch: Float,
   ): SpeechStream {
     synchronized(lock) {
       val stream =
@@ -601,6 +666,8 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
           equalizer,
           expectsSound,
           listener,
+          if (speed.isFinite() && speed > 0f) speed.coerceIn(MIN_SPEED, MAX_SPEED) else 1f,
+          if (pitch.isFinite() && pitch > 0f) pitch.coerceIn(MIN_PITCH, MAX_PITCH) else 1f,
         )
       if (released || broken) {
         // Shut down or given up on since it was got: said the usual way instead.
@@ -878,6 +945,7 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
       if (output.playState != AudioTrack.PLAYSTATE_PLAYING) {
         output.play()
         trackStartedAt = SystemClock.uptimeMillis()
+        trackStarts.incrementAndGet()
         starting = true
         // The mixer can run short while the track fills after it starts, which is not a buffer
         // too small. Counted, it grew the buffer each time a sound followed a pause.
@@ -902,6 +970,7 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
         return false
       }
     if (count != buffer.size) return false
+    playedMicros.addAndGet(buffer.size / 2 * 1_000_000L / sampleRate)
     OutputMirror.audio(this, buffer, sampleRate)
     lastWrite = SystemClock.uptimeMillis()
     waking = false
@@ -918,7 +987,7 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
     maxOf(burstFrames * QUEUED_BURSTS, sampleRate * MAX_FAST_BUFFER_MS / 1000)
 
   private fun idleLimit(): Int =
-    sampleRate * (if (microphoneInUse) MICROPHONE_IDLE_MS else IDLE_MS) / 1000
+    sampleRate * idleMs(microphoneInUse, isTyping(SystemClock.uptimeMillis())) / 1000
 
   /** Mixes the next burst of every sound and the speech stream at the head of the queue. */
   private fun mix(out: FloatArray) {
@@ -1132,7 +1201,14 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
     private const val MAX_FAST_BUFFER_MS = 20
     // How long the audio thread waits for the engine's speech at a time, well within WRITE_STUCK_MS.
     private const val REST_MS = 100L
-    private const val IDLE_MS = 2_000
+    // How long the fast track plays silence after the last sound or speech before it pauses. Each
+    // moment it plays counts as SandFly's audio playback in Android's battery use.
+    private const val IDLE_MS = 1_000
+    // While the user types, longer than the usual time between keys, so that each key's sound and
+    // speech start on a running track instead of starting it again.
+    private const val TYPING_IDLE_MS = 2_000
+    // How long after a key press on a physical keyboard the user counts as typing.
+    private const val KEY_TYPING_MS = 5_000L
     // While an app records, long enough for the audio already queued to be heard.
     private const val MICROPHONE_IDLE_MS = 100
     // How long the callback thread is kept with nothing to do.
@@ -1143,6 +1219,11 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
 
     /** The most audio a speech stream may have waiting to play while not held. */
     private const val MAX_QUEUED_MS = 30_000L
+    // The speed and pitch a stream can change its engine's audio by.
+    private const val MIN_SPEED = 0.25f
+    private const val MAX_SPEED = 6f
+    private const val MIN_PITCH = 0.25f
+    private const val MAX_PITCH = 4f
 
     /** How long a stream at the front of the queue waits for audio before it is dropped. */
     const val STALL_MS = 4_000L
@@ -1265,7 +1346,47 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
         }
         .apply { allowCoreThreadTimeOut(true) }
 
-    /** The players made so far, without making new ones. */
+    /**
+     * How long, in milliseconds, a track with the fast path plays silence after the last sound or
+     * speech before it pauses: briefly while an app records from the microphone ([microphone]),
+     * longer while the user types ([typing]).
+     */
+    @VisibleForTesting
+    @JvmStatic
+    fun idleMs(microphone: Boolean, typing: Boolean): Int =
+      when {
+        microphone -> MICROPHONE_IDLE_MS
+        typing -> TYPING_IDLE_MS
+        else -> IDLE_MS
+      }
+
+    // Whether a keyboard window is on screen, set by [setKeyboardShown].
+    @Volatile private var keyboardShown = false
+
+    // When a key on a physical keyboard was last pressed, in uptime milliseconds.
+    @Volatile private var lastKeyAt = Long.MIN_VALUE / 2
+
+    /**
+     * Tells the players whether a keyboard window is on screen. While one is, their tracks run for
+     * [TYPING_IDLE_MS] after each sound instead of [IDLE_MS], so that the next key's sound and
+     * speech don't wait for the track to start again.
+     */
+    @JvmStatic
+    fun setKeyboardShown(shown: Boolean) {
+      keyboardShown = shown
+    }
+
+    /** Tells the players that a key on a physical keyboard was pressed; see [setKeyboardShown]. */
+    @JvmStatic
+    fun noteKeyPressed() {
+      lastKeyAt = SystemClock.uptimeMillis()
+    }
+
+    /** Whether the user counts as typing at uptime [now]. */
+    @VisibleForTesting
+    @JvmStatic
+    fun isTyping(now: Long): Boolean = keyboardShown || now - lastKeyAt < KEY_TYPING_MS
+
     /** Whether an app is recording from the microphone, set by [setMicrophoneInUse]. */
     @Volatile private var microphoneInUse = false
 
@@ -1294,8 +1415,23 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
     fun startedRecordingWithin(ms: Long): Boolean =
       microphoneInUse && SystemClock.uptimeMillis() - microphoneSince < ms
 
+    /** The players made so far, without making new ones. */
     @JvmStatic
     fun players(): List<LowLatencyAudio> = synchronized(instances) { instances.values.toList() }
+
+    // Audio written to every track since SandFly started, in microseconds of playing time.
+    private val playedMicros = AtomicLong()
+    // How many times a track was started since SandFly started.
+    private val trackStarts = AtomicInteger()
+
+    /**
+     * How long the tracks have played since SandFly started, silence included, in milliseconds.
+     * Android counts that time as SandFly's audio playback.
+     */
+    @JvmStatic fun playedMs(): Long = playedMicros.get() / 1000
+
+    /** How many times a track was started, after a pause or when new, since SandFly started. */
+    @JvmStatic fun trackStarts(): Int = trackStarts.get()
 
     /**
      * Makes every player's track again, so that it plays where Android sends audio now. Called when a
