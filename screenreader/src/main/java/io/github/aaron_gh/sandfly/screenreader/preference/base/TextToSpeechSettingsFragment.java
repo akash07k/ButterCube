@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 import android.content.res.Resources;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import androidx.annotation.StringRes;
@@ -36,6 +37,7 @@ import java.text.NumberFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.function.IntFunction;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 public class TextToSpeechSettingsFragment extends SandFlyBaseFragment {
 
@@ -49,6 +51,9 @@ public class TextToSpeechSettingsFragment extends SandFlyBaseFragment {
   private static final String RESET_KEY = "pref_reset_speech_settings";
 
   private SharedPreferences prefs;
+
+  /** SandFly default's Language and Voice settings, or null if the screen has none. */
+  private @Nullable EngineVoiceLists voiceLists;
 
   private final OnSharedPreferenceChangeListener sharedPreferenceChangeListener =
       (sharedPrefs, key) -> {
@@ -74,6 +79,12 @@ public class TextToSpeechSettingsFragment extends SandFlyBaseFragment {
         } else if (TextUtils.equals(key, FailoverTextToSpeech.PREF_SPEECH_STREAM_KEY)) {
           // Switched by the reading control.
           updateSpeechStreamValue();
+        } else if (TextUtils.equals(key, getString(R.string.pref_tts_engine_key))) {
+          updateGoogleModelVisibility();
+          // Changed by the Speech engine reading control or a settings profile.
+          updateVoiceLists();
+        } else if (VoiceProfiles.isDefaultVoiceKey(key)) {
+          updateVoiceLists();
         }
       };
 
@@ -90,8 +101,10 @@ public class TextToSpeechSettingsFragment extends SandFlyBaseFragment {
   public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
     super.onCreatePreferences(savedInstanceState, rootKey);
     prefs = SharedPreferencesUtils.getSharedPreferences(requireContext());
+    updateGoogleModelVisibility();
 
     setUpEnginePreference();
+    setUpVoiceLists();
     setUpSystemTtsSettingsPreference();
     updateSpeechStreamValue();
     setUpEmojiRate();
@@ -123,6 +136,9 @@ public class TextToSpeechSettingsFragment extends SandFlyBaseFragment {
   public void onResume() {
     super.onResume();
     prefs.registerOnSharedPreferenceChangeListener(sharedPreferenceChangeListener);
+    // The system's default engine, which SandFly default may use, can change while away.
+    updateGoogleModelVisibility();
+    updateVoiceLists();
     updateSeekBarValues();
     updateVoiceProfileSummary();
     updateEqualizerSummary();
@@ -145,6 +161,34 @@ public class TextToSpeechSettingsFragment extends SandFlyBaseFragment {
     prefs.unregisterOnSharedPreferenceChangeListener(sharedPreferenceChangeListener);
   }
 
+  @Override
+  public void onDestroy() {
+    super.onDestroy();
+    if (voiceLists != null) {
+      voiceLists.shutDown();
+    }
+  }
+
+  /** Sets up Language and Voice, listing the languages and voices of SandFly default's engine. */
+  private void setUpVoiceLists() {
+    if (findPreference(VoiceProfiles.PREF_DEFAULT_LANGUAGE) instanceof ListPreference language
+        && findPreference(VoiceProfiles.PREF_DEFAULT_VOICE) instanceof ListPreference voice) {
+      voiceLists = new EngineVoiceLists(this, prefs, language, voice);
+      voiceLists.load(FailoverTextToSpeech.getDefaultVoiceEngine(requireContext()));
+    }
+  }
+
+  /**
+   * Shows SandFly default's language and voice, and lists the voices of its engine again if the
+   * engine changed.
+   */
+  private void updateVoiceLists() {
+    if (voiceLists != null) {
+      voiceLists.showSaved();
+      voiceLists.loadIfChanged(FailoverTextToSpeech.getDefaultVoiceEngine(requireContext()));
+    }
+  }
+
   /**
    * Shows the volume speech uses. Before the list, a switch chose between the accessibility and
    * media volumes, and its choice is shown until another is made.
@@ -153,6 +197,18 @@ public class TextToSpeechSettingsFragment extends SandFlyBaseFragment {
     if (findPreferenceByResId(R.string.pref_speech_stream_key) instanceof ListPreference list) {
       list.setValue(FailoverTextToSpeech.chosenSpeechStream(prefs));
     }
+  }
+
+  /** Shows Keep Google's newer voice model only while SandFly default speaks with Google's engine. */
+  private void updateGoogleModelVisibility() {
+    Preference preference = findPreference(FailoverTextToSpeech.PREF_GOOGLE_NEWER_VOICE_MODEL_KEY);
+    if (preference == null) {
+      return;
+    }
+    String engine = prefs.getString(getString(R.string.pref_tts_engine_key), "");
+    preference.setVisible(
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+            && FailoverTextToSpeech.isGoogleEngine(requireContext(), engine));
   }
 
   private void setUpEnginePreference() {
@@ -177,6 +233,18 @@ public class TextToSpeechSettingsFragment extends SandFlyBaseFragment {
         preference -> {
           CharSequence entry = ((ListPreference) preference).getEntry();
           return (entry == null) ? entries[0] : entry;
+        });
+    enginePref.setOnPreferenceChangeListener(
+        (preference, newValue) -> {
+          if (TextUtils.equals(enginePref.getValue(), (String) newValue)) {
+            return false;
+          }
+          // Another engine has other languages and voices.
+          VoiceProfiles.saveDefaultEngine(prefs, (String) newValue);
+          // Saved already, so this only shows the new value.
+          enginePref.setValue((String) newValue);
+          updateVoiceLists();
+          return false;
         });
   }
 
