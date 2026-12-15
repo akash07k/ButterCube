@@ -817,6 +817,11 @@ public class SpeechControllerImpl implements SpeechController {
     this.speechListener = speechListener;
   }
 
+  /** Observes text submitted for speech independently of the test listener. */
+  public void setDiagnosticSpeechObserver(DiagnosticSpeech.@Nullable Observer observer) {
+    failoverTts.setDiagnosticSpeechObserver(observer);
+  }
+
   /** Speaks the usual way from now on, rather than through low-latency audio. */
   public void speakWithoutLowLatencyAudio() {
     failoverTts.speakWithoutLowLatencyAudio();
@@ -1098,6 +1103,9 @@ public class SpeechControllerImpl implements SpeechController {
      * and if the user invokes this action again, it will repeat the window title.
      */
     final FeedbackItem newItem = new FeedbackItem(item);
+    for (FeedbackFragment fragment : newItem.getFragments()) {
+      fragment.getSpeechParams().remove(DiagnosticSpeech.PARAM_TRACE);
+    }
     newItem.addFlag(
         FeedbackItem.FLAG_FORCE_FEEDBACK_ALL);
     // Not dropped as a duplicate of the phrase it repeats.
@@ -2609,6 +2617,10 @@ public class SpeechControllerImpl implements SpeechController {
     for (String key : speechParams.keySet()) {
       params.put(key, String.valueOf(speechParams.get(key)));
     }
+    if (feedbackItem.getFragments().size() != 1) {
+      params.remove(DiagnosticSpeech.PARAM_TRACE);
+    }
+    params.putIfAbsent(DiagnosticSpeech.PARAM_TRACE, DiagnosticSpeech.newTrace());
 
     // Add sub application identifier if it is set
     if (!ttsSubAppId.isEmpty()) {
@@ -2765,6 +2777,7 @@ public class SpeechControllerImpl implements SpeechController {
           feedbackItem.hasFlag(FeedbackItem.FLAG_KEYBOARD_ECHO)
               ? pitch / Math.max(speechPitch, 0.1f)
               : 1f,
+          commandParams.get(DiagnosticSpeech.PARAM_TRACE),
           () ->
               failoverTts.speak(
                   commandText,
@@ -2857,6 +2870,7 @@ public class SpeechControllerImpl implements SpeechController {
       boolean holdScreen,
       @Nullable Integer usage,
       float pitch,
+      @Nullable String diagnosticTrace,
       Runnable fallback) {
     if (voice == null) {
       return false;
@@ -2889,6 +2903,11 @@ public class SpeechControllerImpl implements SpeechController {
         usage,
         pitch,
         new CommandVoice.Callback() {
+          @Override
+          public @Nullable String diagnosticTrace() {
+            return diagnosticTrace;
+          }
+
           @Override
           public void onStart() {
             if (!over) {

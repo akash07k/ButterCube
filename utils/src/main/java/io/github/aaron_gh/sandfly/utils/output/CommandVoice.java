@@ -28,6 +28,10 @@ public interface CommandVoice {
 
   /** Told how a text said by the voice ended, on any thread. */
   interface Callback {
+    default @Nullable String diagnosticTrace() {
+      return null;
+    }
+
     /** The voice started to say the text. */
     void onStart();
 

@@ -2546,6 +2546,8 @@
       Description: This preference allows the user to print node trees to LogCat using gestures.
     -->
     <string name="title_pref_tree_debug">Enable node tree debugging</string>
+    <string name="title_pref_adb_control" tools:ignore="MissingTranslation">Enable ADB control</string>
+    <string name="summary_pref_adb_control" tools:ignore="MissingTranslation">Run screen reader commands and inspect the screen through ADB</string>
     <!--
       Source: Preference description.
       Description: On Android TV, the search key will invoke node tree debugging instead of search.

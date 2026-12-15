@@ -33,6 +33,7 @@ import io.github.aaron_gh.sandfly.screenreader.R
 import io.github.aaron_gh.sandfly.utils.SharedPreferencesUtils
 import io.github.aaron_gh.sandfly.utils.monitor.OwnPlayback
 import io.github.aaron_gh.sandfly.utils.output.CapturePolicy
+import io.github.aaron_gh.sandfly.utils.output.DiagnosticSpeech
 import io.github.aaron_gh.sandfly.utils.output.FailoverTextToSpeech
 import io.github.aaron_gh.sandfly.utils.output.OwnAudio
 import io.github.aaron_gh.sandfly.utils.output.SpeechChunker
@@ -50,7 +51,10 @@ import java.util.Locale
  * connection doesn't come back. Text the engine fails, or takes without starting to say it, is said
  * in SandFly's voice instead, and text it stops saying without reporting it is ended.
  */
-class NotificationVoice(private val context: Context) {
+class NotificationVoice(
+  private val context: Context,
+  private val onSubmitted: DiagnosticSpeech.Observer = DiagnosticSpeech.Observer { _, _, _, _, _, _ -> },
+) {
   /** Told when an utterance starts and when it ends, on the main thread. */
   interface Listener {
     fun onStart()
@@ -72,6 +76,7 @@ class NotificationVoice(private val context: Context) {
     val usage: Int?,
     /** The pitch it is said at, as a multiple of the profile's. */
     val pitch: Float,
+    val diagnosticTrace: String?,
   ) {
     /** Whether it was sent again on a new connection after the engine didn't take it. */
     var retried = false
@@ -444,11 +449,12 @@ class NotificationVoice(private val context: Context) {
     listener: Listener?,
     usage: Int? = null,
     pitch: Float = 1f,
+    diagnosticTrace: String? = DiagnosticSpeech.newTrace(),
   ) {
     handler.removeCallbacks(release)
     // Its own engine connection bypasses SandFly's speech, which copies the rest.
     OutputMirror.speech(text, if (flush) SpeechController.QUEUE_MODE_INTERRUPT else SpeechController.QUEUE_MODE_QUEUE, 0)
-    val request = Request("notification_${nextId++}", text, flush, locale, listener, usage, pitch)
+    val request = Request("notification_${nextId++}", text, flush, locale, listener, usage, pitch, diagnosticTrace)
     if (ready) {
       speakNow(request)
       return
@@ -516,6 +522,7 @@ class NotificationVoice(private val context: Context) {
     request.listener?.let { listeners[request.id] = it }
     unstarted[request.id] = request
     val text = request.text.let { if (it.length > MAX_LENGTH) it.subSequence(0, MAX_LENGTH) else it }
+    val diagnosticAttempt = DiagnosticSpeech.newTrace()
     // With phrases on, long text is sent a sentence at a time, as SandFly's own speech sends it.
     val starts =
       if (profile.phrases) SpeechChunker.chunkStarts(text, request.locale ?: Locale.getDefault())
@@ -525,7 +532,8 @@ class NotificationVoice(private val context: Context) {
       val last = i == starts.lastIndex
       val pieceId = if (starts.size == 1) request.id else "${request.id}_$i"
       pieces[pieceId] = Piece(request.id, first = i == 0, last = last, usage = usage)
-      val piece = text.subSequence(starts[i], if (last) text.length else starts[i + 1])
+      val end = if (last) text.length else starts[i + 1]
+      val piece = text.subSequence(starts[i], end)
       val queueMode =
         if (i == 0 && request.flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
       if (tts.speak(piece, queueMode, params, pieceId) != TextToSpeech.SUCCESS) {
@@ -550,6 +558,7 @@ class NotificationVoice(private val context: Context) {
         }
         break
       }
+      onSubmitted.onSubmitted(piece, request.diagnosticTrace, diagnosticAttempt, text, starts[i], end)
     }
     reportPlayback()
     // The detected language applies to this text only.
@@ -591,7 +600,10 @@ class NotificationVoice(private val context: Context) {
       unstarted.values
         .filter { it.id != id }
         .map {
-          Request("notification_${nextId++}", it.text, false, it.locale, it.listener, it.usage, it.pitch)
+          Request(
+            "notification_${nextId++}", it.text, false, it.locale, it.listener, it.usage, it.pitch,
+            it.diagnosticTrace,
+          )
         }
     (unstarted.keys.toList() + id).forEach(::forget)
     handler.removeCallbacks(startTimeout)

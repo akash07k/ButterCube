@@ -29,6 +29,7 @@ import android.database.ContentObserver
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -57,6 +58,7 @@ import io.github.aaron_gh.sandfly.screenreader.translation.AutomaticTranslation
 import io.github.aaron_gh.sandfly.utils.Performance.EVENT_ID_UNTRACKED
 import io.github.aaron_gh.sandfly.utils.SharedPreferencesUtils
 import io.github.aaron_gh.sandfly.utils.output.CommandVoice
+import io.github.aaron_gh.sandfly.utils.output.DiagnosticSpeech
 import io.github.aaron_gh.sandfly.utils.output.FailoverTextToSpeech
 import io.github.aaron_gh.sandfly.utils.output.FeedbackItem
 import io.github.aaron_gh.sandfly.utils.output.SpeechController
@@ -172,6 +174,12 @@ object NotificationReader {
   private var batteryLevels: BatteryLevelAnnouncements? = null
   /** The voices of the voice profiles that notifications are read with, by profile ID. */
   private val voices = HashMap<String, NotificationVoice>()
+  private var diagnosticSpeechObserver: DiagnosticSpeech.Observer? = null
+
+  @JvmStatic
+  fun setDiagnosticSpeechObserver(observer: DiagnosticSpeech.Observer?) {
+    diagnosticSpeechObserver = observer
+  }
   /**
    * Whether a summary is being read, from its start until its last line ends or it is stopped.
    * The stop settings apply meanwhile, as while a notification is read.
@@ -222,6 +230,7 @@ object NotificationReader {
     /** Whether what happens to it goes in the history: not for a notification said again. */
     val recorded: Boolean = true,
   ) {
+    val diagnosticTrace = DiagnosticSpeech.newTrace()
     var started = false
     var cancelled = false
     /** Whether it ended, read or not. */
@@ -402,6 +411,7 @@ object NotificationReader {
     batteryLevels = null
     voices.values.forEach { it.shutdown() }
     voices.clear()
+    diagnosticSpeechObserver = null
     isSandFlySpeaking = { false }
     isSilenced = { _, _ -> false }
     isTouching = { false }
@@ -1230,6 +1240,7 @@ object NotificationReader {
           flush = interrupt,
           locale = if (readout.translated) null else localeOf(readout.text),
           usage = streamUsage(app, settings),
+          diagnosticTrace = readout.diagnosticTrace,
           listener =
             object : NotificationVoice.Listener {
               init {
@@ -1285,7 +1296,11 @@ object NotificationReader {
           SpeechController.UtteranceCompleteRunnable { status -> onDone(readout, status) }
             .also { readout.speechAction = it }
         )
-    if (readout.translationChecked) options.setSpeechParams(AutomaticTranslation.untranslated())
+    if (readout.translationChecked || readout.fellBack) {
+      val params = if (readout.translationChecked) AutomaticTranslation.untranslated() else Bundle()
+      if (readout.fellBack) params.putString(DiagnosticSpeech.PARAM_TRACE, readout.diagnosticTrace)
+      options.setSpeechParams(params)
+    }
     val speech = Feedback.speech(readout.text, options)
     if (sound) speech.sound(R.raw.chime_down)
     // Nothing is said while SandFly is paused.
@@ -1512,7 +1527,10 @@ object NotificationReader {
       request.giveUp = giveUp
       handler.postDelayed(giveUp, FEEDBACK_START_MS)
       // Never flushed: the voice profile may be reading notifications too.
-      voice.speak(text, flush = false, locale = null, listener = request, usage = usage, pitch = pitch)
+      voice.speak(
+        text, flush = false, locale = null, listener = request, usage = usage, pitch = pitch,
+        diagnosticTrace = callback?.diagnosticTrace(),
+      )
     }
 
     override fun stop(includingOverSpeech: Boolean) {
@@ -1762,12 +1780,20 @@ object NotificationReader {
     for (id in voices.keys - keys.toSet()) voices.remove(id)?.shutdown()
     for (id in wanted) {
       val profile = VoiceProfiles.read(prefs, id)
-      val voice = voices.getOrPut(id) { NotificationVoice(context) }
+      val voice = voices.getOrPut(id) {
+        NotificationVoice(context) { text, trace, attempt, source, start, end ->
+          diagnosticSpeechObserver?.onSubmitted(text, trace, attempt, source, start, end)
+        }
+      }
       if (voice.currentProfile != profile) voice.use(profile)
     }
     if (ownStream) {
       val profile = sandFlyVoiceProfile(context, prefs)
-      val voice = voices.getOrPut(SANDFLY_VOICE) { NotificationVoice(context) }
+      val voice = voices.getOrPut(SANDFLY_VOICE) {
+        NotificationVoice(context) { text, trace, attempt, source, start, end ->
+          diagnosticSpeechObserver?.onSubmitted(text, trace, attempt, source, start, end)
+        }
+      }
       if (voice.currentProfile != profile) voice.use(profile)
     }
   }
