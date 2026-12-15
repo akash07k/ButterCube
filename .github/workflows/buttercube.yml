@@ -233,7 +233,12 @@ jobs:
           BUTTERCUBE_BUILD_NUMBER: ${{ steps.version.outputs.build }}
           BUTTERCUBE_VERSION_NAME: ${{ steps.version.outputs.name }}
         run: |
-          ./gradlew :screenreader:testPhonePlayDebugUnitTest --tests io.github.aaron_gh.sandfly.screenreader.ScreenTreeDebugTest --console=plain
+          ./gradlew :screenreader:testPhonePlayDebugUnitTest \
+            --tests io.github.aaron_gh.sandfly.screenreader.ScreenTreeDebugTest \
+            --tests io.github.aaron_gh.sandfly.screenreader.AdbControlTest \
+            --tests io.github.aaron_gh.sandfly.screenreader.notifications.NotificationVoiceChoiceTest \
+            --tests io.github.aaron_gh.sandfly.utils.output.ProfileVoiceDiagnosticTest \
+            --console=plain
           ./gradlew :bundlePhonePlayDebug :assemblePhonePlayDebug :addon:assembleDebug --console=plain
 
       - name: Verify and collect artifacts

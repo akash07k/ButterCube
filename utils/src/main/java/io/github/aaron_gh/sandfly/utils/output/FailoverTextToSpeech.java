@@ -126,6 +126,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
@@ -888,6 +889,11 @@ public class FailoverTextToSpeech {
   private final ProfileVoice.Listener profileVoiceListener =
       new ProfileVoice.Listener() {
         @Override
+        public void onSubmitted(CharSequence text, @Nullable String trace, String attempt) {
+          reportDiagnosticSpeech(text, trace, attempt, text, 0, text.length());
+        }
+
+        @Override
         public void onStart(String utteranceId) {
           mHandler.onUtteranceStarted(utteranceId);
         }
@@ -897,6 +903,21 @@ public class FailoverTextToSpeech {
           mHandler.onUtteranceCompleted(utteranceId, success);
         }
       };
+
+  private volatile DiagnosticSpeech.@Nullable Observer diagnosticSpeechObserver;
+
+  public void setDiagnosticSpeechObserver(DiagnosticSpeech.@Nullable Observer observer) {
+    diagnosticSpeechObserver = observer;
+  }
+
+  private void reportDiagnosticSpeech(
+      CharSequence text, @Nullable String trace, String attempt, CharSequence source,
+      int start, int end) {
+    DiagnosticSpeech.@Nullable Observer observer = diagnosticSpeechObserver;
+    if (observer != null && !LineBreaks.isBlank(text)) {
+      observer.onSubmitted(text, trace, attempt, source, start, end);
+    }
+  }
 
   /**
    * Reads the languages and their voice profiles, and connects the engine of each profile, so that
@@ -1717,6 +1738,7 @@ public class FailoverTextToSpeech {
         EmojiSpeech.rate() * defaultRate,
         defaultPitch,
         usageOf(params),
+        params.get(DiagnosticSpeech.PARAM_TRACE),
         () ->
             speakNow(
                 text,
@@ -1788,6 +1810,7 @@ public class FailoverTextToSpeech {
         rateFactor * defaultRate,
         pitchFactor * defaultPitch,
         usageOf(params),
+        params.get(DiagnosticSpeech.PARAM_TRACE),
         () ->
             speakNow(
                 text,
@@ -1866,6 +1889,7 @@ public class FailoverTextToSpeech {
         rateFactor * defaultRate,
         pitchFactor * defaultPitch,
         usageOf(params),
+        params.get(DiagnosticSpeech.PARAM_TRACE),
         () ->
             speakNow(
                 text,
@@ -2392,7 +2416,9 @@ public class FailoverTextToSpeech {
 
     if (params != null) {
       for (String key : params.keySet()) {
-        bundle.putString(key, params.get(key));
+        if (!DiagnosticSpeech.PARAM_TRACE.equals(key)) {
+          bundle.putString(key, params.get(key));
+        }
       }
     }
     if (languageParams != null) {
@@ -2429,7 +2455,9 @@ public class FailoverTextToSpeech {
       locale = getUsedLocale();
     }
 
-    return speakWithCacheOrTts(utteranceId, text, queueMode, locale, bundle);
+    return speakWithCacheOrTts(
+        utteranceId, text, queueMode, locale, bundle,
+        params == null ? null : params.get(DiagnosticSpeech.PARAM_TRACE));
   }
 
   /**
@@ -3308,7 +3336,10 @@ public class FailoverTextToSpeech {
     if (isReady()) {
       // The bundle carries the parameters of a language the engine isn't set to, so the engine's
       // language isn't set here, on the main thread.
-      if (ttsSpeak(request.text, request.queueMode, request.bundle, request.utteranceId)
+      if (ttsSpeak(
+              request.text, request.queueMode, request.bundle, request.utteranceId,
+              request.diagnosticTrace, DiagnosticSpeech.newTrace(),
+              request.text, 0, request.text.length())
           == TextToSpeech.SUCCESS) {
         return;
       }
@@ -3330,7 +3361,8 @@ public class FailoverTextToSpeech {
    * @return The result of speaking the text.
    */
   private int speakWithCacheOrTts(
-      String utteranceId, CharSequence text, int queueMode, Locale locale, Bundle bundle) {
+      String utteranceId, CharSequence text, int queueMode, Locale locale, Bundle bundle,
+      @Nullable String diagnosticTrace) {
     if (heldUtteranceId != null) {
       if (resumeHeldSpeech(utteranceId, text)) {
         return TextToSpeech.SUCCESS;
@@ -3343,13 +3375,14 @@ public class FailoverTextToSpeech {
     }
     SpeechCacheManager speechCacheManager = LineBreaks.isBlank(text) ? null : usableSpeechCache();
     if (speechCacheManager == null) {
-      return speakInChunks(text, queueMode, bundle, utteranceId, locale);
+      return speakInChunks(text, queueMode, bundle, utteranceId, locale, diagnosticTrace);
     }
 
     if (speechCacheManager.isSpeaking()) {
       if (queueMode == TextToSpeech.QUEUE_ADD) {
         LogUtils.d(TAG, "speakWithCacheOrTts -- speaking cache, play %s later", utteranceId);
-        SpeakRequest speakRequest = new SpeakRequest(locale, text, queueMode, bundle, utteranceId);
+        SpeakRequest speakRequest =
+            new SpeakRequest(locale, text, queueMode, bundle, utteranceId, diagnosticTrace);
         suspendQueue.add(speakRequest);
         return TextToSpeech.SUCCESS;
       }
@@ -3368,12 +3401,13 @@ public class FailoverTextToSpeech {
       }
     } else if (speechCacheManager.speakWithSpeechCachePlayer(
         utteranceId, queueMode, text, bundle, playbackStateListener, locale)) {
+      reportDiagnosticSpeech(text, diagnosticTrace, DiagnosticSpeech.newTrace(), text, 0, text.length());
       engineRequests.incrementAndGet();
       tts.speak("", SPEECH_FLUSH_ALL, null);
       return TextToSpeech.SUCCESS;
     }
     LogUtils.d(TAG, "tts.speak, utteranceId =" + utteranceId);
-    return speakInChunks(text, queueMode, bundle, utteranceId, locale);
+    return speakInChunks(text, queueMode, bundle, utteranceId, locale, diagnosticTrace);
   }
 
   /** Marks the utterance ID of one piece of a split utterance. */
@@ -3418,7 +3452,9 @@ public class FailoverTextToSpeech {
    * FeedbackProcessingUtils#splitLongText}, as when punctuation names are written in.
    */
   private int speakInChunks(
-      CharSequence text, int queueMode, Bundle bundle, String utteranceId, Locale locale) {
+      CharSequence text, int queueMode, Bundle bundle, String utteranceId, Locale locale,
+      @Nullable String diagnosticTrace) {
+    String diagnosticAttempt = DiagnosticSpeech.newTrace();
     Locale chunkLocale = locale == null ? Locale.getDefault() : locale;
     List<Integer> starts =
         utteranceId != null && speaksInPhrases()
@@ -3429,14 +3465,17 @@ public class FailoverTextToSpeech {
       if (utteranceId != null) {
         progressEstimator.onQueued(utteranceId, text, requestRate, ttsEngine);
       }
-      return ttsSpeak(text, queueMode, bundle, utteranceId);
+      return ttsSpeak(
+          text, queueMode, bundle, utteranceId, diagnosticTrace, diagnosticAttempt,
+          text, 0, text.length());
     }
     if (utteranceId == null) {
       for (int i = 0; i < starts.size(); i++) {
         int end = i == starts.size() - 1 ? text.length() : starts.get(i + 1);
         int result =
             ttsSpeak(
-                text.subSequence(starts.get(i), end), i == 0 ? queueMode : QUEUE_ADD, bundle, null);
+                text.subSequence(starts.get(i), end), i == 0 ? queueMode : QUEUE_ADD, bundle, null,
+                diagnosticTrace, diagnosticAttempt, text, starts.get(i), end);
         if (result != TextToSpeech.SUCCESS) {
           return result;
         }
@@ -3450,7 +3489,9 @@ public class FailoverTextToSpeech {
       String chunkId = utteranceId + CHUNK_ID_SEPARATOR + i;
       speechChunks.put(chunkId, new SpeechChunk(utteranceId, start, i == 0, last));
       int result =
-          ttsSpeak(text.subSequence(start, end), i == 0 ? queueMode : QUEUE_ADD, bundle, chunkId);
+          ttsSpeak(
+              text.subSequence(start, end), i == 0 ? queueMode : QUEUE_ADD, bundle, chunkId,
+              diagnosticTrace, diagnosticAttempt, text, start, end);
       if (result != TextToSpeech.SUCCESS) {
         speechChunks.remove(chunkId);
         if (i == 0) {
@@ -3476,6 +3517,17 @@ public class FailoverTextToSpeech {
    * sooner than the engine's own playback.
    */
   private int ttsSpeak(
+      CharSequence text, int queueMode, Bundle bundle, @Nullable String utteranceId,
+      @Nullable String diagnosticTrace, String diagnosticAttempt, CharSequence source,
+      int start, int end) {
+    int result = ttsSpeakInternal(text, queueMode, bundle, utteranceId);
+    if (result == TextToSpeech.SUCCESS) {
+      reportDiagnosticSpeech(text, diagnosticTrace, diagnosticAttempt, source, start, end);
+    }
+    return result;
+  }
+
+  private int ttsSpeakInternal(
       CharSequence text, int queueMode, Bundle bundle, @Nullable String utteranceId) {
     boolean prefersNewerModel =
         VoiceProfiles.isProfileActive()
@@ -6381,6 +6433,7 @@ public class FailoverTextToSpeech {
 
   /** Details of the utterance that is sent to the TTS engine. */
   public record SpeakRequest(
-      Locale locale, CharSequence text, int queueMode, Bundle bundle, String utteranceId) {}
+      Locale locale, CharSequence text, int queueMode, Bundle bundle, String utteranceId,
+      @Nullable String diagnosticTrace) {}
 
 }

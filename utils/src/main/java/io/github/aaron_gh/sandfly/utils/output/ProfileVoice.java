@@ -54,6 +54,8 @@ final class ProfileVoice {
 
     /** {@code success} is false when it was stopped. */
     void onDone(String utteranceId, boolean success);
+
+    default void onSubmitted(CharSequence text, @Nullable String trace, String attempt) {}
   }
 
   private final String tag;
@@ -132,6 +134,8 @@ final class ProfileVoice {
 
     /** The audio usage it is played with, or null for the one of SandFly's speech. */
     final @Nullable Integer usage;
+    final @Nullable String diagnosticTrace;
+    final String diagnosticAttempt = DiagnosticSpeech.newTrace();
 
     /** Says the fragment with the main engine instead. */
     final Runnable fallback;
@@ -146,6 +150,7 @@ final class ProfileVoice {
         float rate,
         float pitch,
         @Nullable Integer usage,
+        @Nullable String diagnosticTrace,
         Runnable fallback) {
       this.utteranceId = utteranceId;
       this.engineId = engineId;
@@ -153,6 +158,7 @@ final class ProfileVoice {
       this.rate = rate;
       this.pitch = pitch;
       this.usage = usage;
+      this.diagnosticTrace = diagnosticTrace;
       this.fallback = fallback;
     }
   }
@@ -267,6 +273,17 @@ final class ProfileVoice {
       float pitchFactor,
       @Nullable Integer usage,
       Runnable fallback) {
+    speak(utteranceId, text, rateFactor, pitchFactor, usage, null, fallback);
+  }
+
+  void speak(
+      String utteranceId,
+      CharSequence text,
+      float rateFactor,
+      float pitchFactor,
+      @Nullable Integer usage,
+      @Nullable String diagnosticTrace,
+      Runnable fallback) {
     stop();
     @Nullable VoiceProfile voiceProfile = profile;
     if (voiceProfile == null) {
@@ -291,6 +308,7 @@ final class ProfileVoice {
             rate,
             voiceProfile.pitch() * pitchFactor,
             usage,
+            diagnosticTrace,
             fallback);
     current = request;
     handler.removeCallbacks(release);
@@ -550,6 +568,7 @@ final class ProfileVoice {
       fail();
       return;
     }
+    listener.onSubmitted(request.text, request.diagnosticTrace, request.diagnosticAttempt);
     handler.postDelayed(startTimeout, START_TIMEOUT_MS);
   }
 
