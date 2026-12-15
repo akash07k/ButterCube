@@ -1077,12 +1077,14 @@ public class SandFlyService extends AccessibilityServiceCompat
   private Configuration lastConfiguration;
 
   private InputDeviceMonitor inputDeviceMonitor;
+  private AdbControl adbControl;
 
   @Override
   public void onCreate() {
     bootReceiver = new BootReceiver();
     ContextCompat.registerReceiver(this, bootReceiver, BootReceiver.getFilter(), RECEIVER_EXPORTED);
     super.onCreate();
+    adbControl = new AdbControl(this);
 
     this.setTheme(R.style.SandFlyBaseTheme);
 
@@ -1172,6 +1174,7 @@ public class SandFlyService extends AccessibilityServiceCompat
 
   @Override
   public boolean onUnbind(Intent intent) {
+    adbControl.onServiceStopping();
     LogUtils.d(TAG, "onUnbind start");
     StallLog.stop();
     stopNodeQueries();
@@ -1221,6 +1224,7 @@ public class SandFlyService extends AccessibilityServiceCompat
 
   @Override
   public void onDestroy() {
+    adbControl.close();
     unlockedBootHandler.removeCallbacks(checkUnlockedBoot);
     AppGestures.setFrontAppRefresh(null);
     AppGestures.setSystemUiActive(null);
@@ -1581,6 +1585,7 @@ public class SandFlyService extends AccessibilityServiceCompat
   @Override
   public void onAccessibilityEvent(AccessibilityEvent event) {
     noteLateInput(event);
+    adbControl.onAccessibilityEvent(event);
     ProHooks.onAccessibilityEvent(event);
     // Keeps the text of new notifications that Android hides from the notification list.
     SensitiveNotifications.onAccessibilityEvent(this, event);
@@ -3323,6 +3328,7 @@ public class SandFlyService extends AccessibilityServiceCompat
   protected void onServiceConnected() {
     ExitAfterTurnOff.cancel();
     super.onServiceConnected();
+    adbControl.onServiceConnected();
     // A report sent after the screen reader is turned off, from a new process, includes its log.
     ProblemReportSender.rememberProcess(this, "screen reader");
     StallLog.start(this);
@@ -3677,6 +3683,7 @@ public class SandFlyService extends AccessibilityServiceCompat
             "TALKBACK",
             FeatureFlagReader.hasLocalCacheCapability(this));
     speechController.setSpeechListener(TypingNotes.speechListener);
+    speechController.setDiagnosticSpeechObserver(adbControl::onSpeech);
 
     if (FeatureFlagReader.enableAggressiveChunking(this)) {
       FeedbackProcessingUtils.enableAggressiveChunking();
@@ -6924,6 +6931,7 @@ public class SandFlyService extends AccessibilityServiceCompat
                   || isSsbActive()
                   || (!overMedia && isAudioPlaybackActive()),
           () -> isTouchInteracting);
+      NotificationReader.setDiagnosticSpeechObserver(adbControl::onSpeech);
       // The result of commands can be said in a voice profile, which the notification reader sets up.
       speechController.setCommandVoice(NotificationReader.commandVoice);
       speechController.setPopupVoice(NotificationReader.popupVoice);
@@ -7546,6 +7554,15 @@ public class SandFlyService extends AccessibilityServiceCompat
 
   @Override
   protected void dump(FileDescriptor fd, PrintWriter writer, String[] args) {
+    if (AdbControl.isRequest(args)) {
+      writer.flush();
+      try {
+        adbControl.dumpAsync(ParcelFileDescriptor.dup(fd), Arrays.copyOfRange(args, 1, args.length));
+      } catch (IOException error) {
+        AdbControl.writeTransportError(writer, error.getMessage());
+      }
+      return;
+    }
     super.dump(fd, writer, args);
     if (dumpComponents == null) {
       writer.println("TalkBackService hasn't been initialized due to null dumpComponents.");

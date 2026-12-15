@@ -50,7 +50,10 @@ import java.util.Locale
  * connection doesn't come back. Text the engine fails, or takes without starting to say it, is said
  * in SandFly's voice instead, and text it stops saying without reporting it is ended.
  */
-class NotificationVoice(private val context: Context) {
+class NotificationVoice(
+  private val context: Context,
+  private val onSubmitted: (CharSequence) -> Unit = {},
+) {
   /** Told when an utterance starts and when it ends, on the main thread. */
   interface Listener {
     fun onStart()
@@ -550,6 +553,7 @@ class NotificationVoice(private val context: Context) {
         }
         break
       }
+      onSubmitted(piece)
     }
     reportPlayback()
     // The detected language applies to this text only.

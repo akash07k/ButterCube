@@ -172,6 +172,12 @@ object NotificationReader {
   private var batteryLevels: BatteryLevelAnnouncements? = null
   /** The voices of the voice profiles that notifications are read with, by profile ID. */
   private val voices = HashMap<String, NotificationVoice>()
+  private var diagnosticSpeechObserver: java.util.function.Consumer<CharSequence>? = null
+
+  @JvmStatic
+  fun setDiagnosticSpeechObserver(observer: java.util.function.Consumer<CharSequence>?) {
+    diagnosticSpeechObserver = observer
+  }
   /**
    * Whether a summary is being read, from its start until its last line ends or it is stopped.
    * The stop settings apply meanwhile, as while a notification is read.
@@ -402,6 +408,7 @@ object NotificationReader {
     batteryLevels = null
     voices.values.forEach { it.shutdown() }
     voices.clear()
+    diagnosticSpeechObserver = null
     isSandFlySpeaking = { false }
     isSilenced = { _, _ -> false }
     isTouching = { false }
@@ -1762,12 +1769,16 @@ object NotificationReader {
     for (id in voices.keys - keys.toSet()) voices.remove(id)?.shutdown()
     for (id in wanted) {
       val profile = VoiceProfiles.read(prefs, id)
-      val voice = voices.getOrPut(id) { NotificationVoice(context) }
+      val voice = voices.getOrPut(id) {
+        NotificationVoice(context) { diagnosticSpeechObserver?.accept(it) }
+      }
       if (voice.currentProfile != profile) voice.use(profile)
     }
     if (ownStream) {
       val profile = sandFlyVoiceProfile(context, prefs)
-      val voice = voices.getOrPut(SANDFLY_VOICE) { NotificationVoice(context) }
+      val voice = voices.getOrPut(SANDFLY_VOICE) {
+        NotificationVoice(context) { diagnosticSpeechObserver?.accept(it) }
+      }
       if (voice.currentProfile != profile) voice.use(profile)
     }
   }

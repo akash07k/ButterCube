@@ -54,6 +54,8 @@ final class ProfileVoice {
 
     /** {@code success} is false when it was stopped. */
     void onDone(String utteranceId, boolean success);
+
+    default void onSubmitted(CharSequence text) {}
   }
 
   private final String tag;
@@ -550,6 +552,7 @@ final class ProfileVoice {
       fail();
       return;
     }
+    listener.onSubmitted(request.text);
     handler.postDelayed(startTimeout, START_TIMEOUT_MS);
   }
 

@@ -43,6 +43,11 @@
       android:key="@string/pref_tree_debug_reflect_key"
       android:title="@string/title_pref_tree_debug"/>
   <io.github.aaron_gh.sandfly.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="false"
+      android:key="@string/pref_adb_control_key"
+      android:title="@string/title_pref_adb_control"
+      android:summary="@string/summary_pref_adb_control"/>
+  <io.github.aaron_gh.sandfly.material.preference.AccessibilitySuiteSwitchPreference
       android:defaultValue="@bool/pref_log_overlay_default"
       android:key="@string/pref_log_overlay_key"
       android:title="@string/title_pref_log_overlay"/>

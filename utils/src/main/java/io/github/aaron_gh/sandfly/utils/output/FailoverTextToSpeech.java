@@ -126,6 +126,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
@@ -888,6 +889,11 @@ public class FailoverTextToSpeech {
   private final ProfileVoice.Listener profileVoiceListener =
       new ProfileVoice.Listener() {
         @Override
+        public void onSubmitted(CharSequence text) {
+          reportDiagnosticSpeech(text);
+        }
+
+        @Override
         public void onStart(String utteranceId) {
           mHandler.onUtteranceStarted(utteranceId);
         }
@@ -897,6 +903,19 @@ public class FailoverTextToSpeech {
           mHandler.onUtteranceCompleted(utteranceId, success);
         }
       };
+
+  private volatile @Nullable Consumer<CharSequence> diagnosticSpeechObserver;
+
+  public void setDiagnosticSpeechObserver(@Nullable Consumer<CharSequence> observer) {
+    diagnosticSpeechObserver = observer;
+  }
+
+  private void reportDiagnosticSpeech(CharSequence text) {
+    @Nullable Consumer<CharSequence> observer = diagnosticSpeechObserver;
+    if (observer != null && !LineBreaks.isBlank(text)) {
+      observer.accept(text);
+    }
+  }
 
   /**
    * Reads the languages and their voice profiles, and connects the engine of each profile, so that
@@ -3368,6 +3387,7 @@ public class FailoverTextToSpeech {
       }
     } else if (speechCacheManager.speakWithSpeechCachePlayer(
         utteranceId, queueMode, text, bundle, playbackStateListener, locale)) {
+      reportDiagnosticSpeech(text);
       engineRequests.incrementAndGet();
       tts.speak("", SPEECH_FLUSH_ALL, null);
       return TextToSpeech.SUCCESS;
@@ -3476,6 +3496,15 @@ public class FailoverTextToSpeech {
    * sooner than the engine's own playback.
    */
   private int ttsSpeak(
+      CharSequence text, int queueMode, Bundle bundle, @Nullable String utteranceId) {
+    int result = ttsSpeakInternal(text, queueMode, bundle, utteranceId);
+    if (result == TextToSpeech.SUCCESS) {
+      reportDiagnosticSpeech(text);
+    }
+    return result;
+  }
+
+  private int ttsSpeakInternal(
       CharSequence text, int queueMode, Bundle bundle, @Nullable String utteranceId) {
     boolean prefersNewerModel =
         VoiceProfiles.isProfileActive()

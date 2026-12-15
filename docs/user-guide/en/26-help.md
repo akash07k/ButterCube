@@ -120,6 +120,7 @@ The log is read when you choose **Share log**, and SandFly says "Preparing log" 
 - **Enable performance statistics**: off by default. SandFly collects timing statistics, which the **Print performance statistics** command writes to the system log. Uses more memory and power. SandFly shows a confirmation dialog.
 - **Explore by touch**: on by default. Turning it off makes SandFly stop reading items you touch and stop handling gestures. SandFly shows a confirmation dialog. Not shown on TVs.
 - **Enable node tree debugging**: off by default. The **Print node tree** command writes the tree of items on the screen to the system log. When you turn it on, a dialog offers to assign **Print node tree** to a four-finger triple-tap. On a TV, the search button of the remote prints the tree.
+- **Enable ADB control**: off by default. Enables the ButterCube ADB control and inspection interface described below. It remains enabled until you turn it off.
 - **Copy detailed screen tree**: available as a gesture or keyboard command while node tree debugging is on. It replaces the clipboard with the active window's hierarchy, node properties, actions and traversal order. The clipboard can expose screen content to other apps. It does not change the script-oriented **Copy screen tree** command.
 - **Enable debug log overlay**: off by default. Shows the log of SandFly on the screen.
 - **Log output level**: how much SandFly writes to the system log, from **NONE** to **VERBOSE**. The default is **ERROR**. Verbose logging, which can put personal information in the log, needs confirmation.
@@ -129,5 +130,32 @@ The log is read when you choose **Share log**, and SandFly says "Preparing log" 
 With node tree debugging on, use `adb shell dumpsys -t 60 activity service io.github.akash07k.buttercube/com.google.android.marvin.talkback.TalkBackService screen_tree` to print the active window's detailed tree. Replace `screen_tree` with `copy_debug_screen_tree` to copy the detailed tree, or `copy_screen_tree` to invoke the existing script-oriented copy. These commands do not run when node tree debugging is off. Diagnosis mode also enables node tree debugging.
 
 Web content is included in the traversal order as an estimate. The app controls the actual web navigation order. Large copies use a temporary text file on the clipboard. Apps that do not accept file references cannot paste them as text. The file stays in ButterCube's private cache until the next successful tree copy or until Android clears the cache.
+
+#### ADB control {#help-adb-control}
+
+With **Enable ADB control** on and ButterCube running, use the repository's Python helper to issue commands and print one JSON response. ADB must already be connected and authorized. If more than one device is connected, put `--device SERIAL` before the operation.
+
+```powershell
+python tools\buttercube\adb_control.py info
+python tools\buttercube\adb_control.py commands
+python tools\buttercube\adb_control.py run NEXT --wait-ms=500
+python tools\buttercube\adb_control.py focus
+python tools\buttercube\adb_control.py tree
+python tools\buttercube\adb_control.py speech --since=0
+```
+
+Use the `id` from `commands` as the argument to `run`; command availability depends on the device and configuration. Commands with spaces should be quoted. The helper uses the published ButterCube service component by default. For another build, pass `--component PACKAGE/com.google.android.marvin.talkback.TalkBackService` before the operation.
+
+Responses have `version`, `ok`, `operation` and either `result` or `error` fields. `run` returns `dispatched` when the command reaches ButterCube's dispatcher, not a guarantee that the operation succeeded. Its `before` and `after` sequence numbers help identify subsequent focus and speech events; they do not prove which command caused an event. `--wait-ms` waits for a change for up to 1500 ms. Query `focus` or `speech --since=SEQUENCE` again for later events. Speech entries contain individual pieces accepted by a speech output connection or submitted to cached playback, including separate notification voices. Connections can defer or drop speech, so entries do not guarantee that an engine received it or that audio was heard; a retry may add another entry. `missed` means earlier speech entries have fallen out of the in-memory buffer.
+
+`tree` lists windows and returns the selected window's root and a page of its immediate children. Use `tree --window=all` to list windows, `tree --window=ID` to select one, and `tree --path=0.1` to inspect child 1 of child 0. Use the returned `nextOffset` with `--offset=N` to retrieve more children; `--limit=N` selects a page size up to 100. `commands` supports the same pagination options. A slow accessibility provider can cause a query to time out; `query_busy` means an earlier query is still finishing. Other operations remain available. Screen content may change between requests. The existing `screen_tree` dump above includes ButterCube's estimated traversal order and still has its own setting.
+
+The raw interface also works without Python, although Android adds service-dump framing around the JSON:
+
+```powershell
+adb shell dumpsys -t 10 activity service io.github.akash07k.buttercube/com.google.android.marvin.talkback.TalkBackService adb_control info
+```
+
+Use ordinary ADB commands such as `adb shell input tap`, `swipe`, `text`, and `keyevent` for general device input. Those inputs are not necessarily equivalent to ButterCube navigation commands.
 
 To inspect a single item, and to copy the details of an item or the tree of the screen, use the commands described in [](#scripts).

@@ -817,6 +817,11 @@ public class SpeechControllerImpl implements SpeechController {
     this.speechListener = speechListener;
   }
 
+  /** Observes text submitted for speech independently of the test listener. */
+  public void setDiagnosticSpeechObserver(@Nullable Consumer<CharSequence> observer) {
+    failoverTts.setDiagnosticSpeechObserver(observer);
+  }
+
   /** Speaks the usual way from now on, rather than through low-latency audio. */
   public void speakWithoutLowLatencyAudio() {
     failoverTts.speakWithoutLowLatencyAudio();
