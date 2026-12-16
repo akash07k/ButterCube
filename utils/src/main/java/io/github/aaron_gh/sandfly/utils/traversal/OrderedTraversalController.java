@@ -240,6 +240,15 @@ public class OrderedTraversalController {
    */
   private void reorderTree(AccessibilityNodeInfoCompat compatRoot) {
     Map<WorkingTree, ScriptedMove> scriptedMoves = findScriptedMoves();
+    if (reorderWithoutUnnecessaryMoves()) {
+      for (WorkingTree subtree : nodeTreeMap.values()) {
+        beforeNodeRead.run();
+        if (AccessibilityNodeInfoUtils.hasRequestInitialAccessibilityFocus(subtree.getNode())) {
+          initialFocusNode = subtree.getNode();
+        }
+      }
+      return;
+    }
     for (WorkingTree item : new HashSet<>(longItems.values())) {
       WorkingTree next = findAfterLongItem(item);
       if (next != null) {
@@ -294,6 +303,110 @@ public class OrderedTraversalController {
         }
       }
     }
+  }
+
+  /** Applies traversal links without moving nodes that are already in the requested order. */
+  private boolean reorderWithoutUnnecessaryMoves() {
+    if (makeFabFirst || !longItems.isEmpty()) {
+      return false;
+    }
+    Map<WorkingTree, TraversalLink> links = new LinkedHashMap<>();
+    for (WorkingTree subtree : nodeTreeMap.values()) {
+      beforeNodeRead.run();
+      AccessibilityNodeInfoCompat node = subtree.getNode();
+      if (NodeOverrides.order(node) != null) {
+        return false;
+      }
+      AccessibilityNodeInfoCompat before = node.getTraversalBefore();
+      AccessibilityNodeInfoCompat targetNode = before != null ? before : node.getTraversalAfter();
+      if (targetNode == null) {
+        continue;
+      }
+      WorkingTree target = nodeTreeMap.get(targetNode);
+      if (target == null) {
+        return false;
+      }
+      links.put(subtree, new TraversalLink(target, before != null));
+    }
+    if (links.isEmpty()) {
+      return false;
+    }
+
+    Map<WorkingTree, WorkingTree> originalParents = new LinkedHashMap<>();
+    for (WorkingTree subtree : nodeTreeMap.values()) {
+      beforeNodeRead.run();
+      originalParents.put(subtree, subtree.getParent());
+    }
+    for (Map.Entry<WorkingTree, TraversalLink> link : links.entrySet()) {
+      beforeNodeRead.run();
+      WorkingTree source = link.getKey();
+      WorkingTree target = link.getValue().target;
+      noteMove(source, target);
+      if (link.getValue().isSatisfied(source)
+          && (link.getValue().before
+              ? source.getNextSibling() != target
+              : source.getPreviousSibling() != target)) {
+        movesOnlyAmongSiblings = false;
+      }
+    }
+    // A later move can invalidate an earlier link. Retry, but leave conflicting orders to the
+    // existing handling rather than letting cyclic links keep moving nodes indefinitely.
+    int maxPasses = Math.min(links.size() + 1, MAX_ORDER_LINKS);
+    for (int pass = 0; pass < maxPasses; pass++) {
+      boolean moved = false;
+      for (Map.Entry<WorkingTree, TraversalLink> link : links.entrySet()) {
+        beforeNodeRead.run();
+        WorkingTree source = link.getKey();
+        TraversalLink order = link.getValue();
+        if (order.isSatisfied(source)) {
+          continue;
+        }
+        if (order.before) {
+          moveNodeBefore(source, order.target);
+        } else {
+          moveNodeAfter(source, order.target);
+        }
+        if (!order.isSatisfied(source)) {
+          restoreOriginalOrder(originalParents);
+          return false;
+        }
+        moved = true;
+      }
+      if (!moved) {
+        return true;
+      }
+    }
+    restoreOriginalOrder(originalParents);
+    return false;
+  }
+
+  private static final class TraversalLink {
+    final WorkingTree target;
+    final boolean before;
+
+    TraversalLink(WorkingTree target, boolean before) {
+      this.target = target;
+      this.before = before;
+    }
+
+    boolean isSatisfied(WorkingTree source) {
+      return before ? source.isBefore(target) : target.isBefore(source);
+    }
+  }
+
+  private void restoreOriginalOrder(Map<WorkingTree, WorkingTree> originalParents) {
+    for (WorkingTree subtree : nodeTreeMap.values()) {
+      subtree.clearChildren();
+    }
+    for (WorkingTree subtree : nodeTreeMap.values()) {
+      WorkingTree parent = originalParents.get(subtree);
+      subtree.setParent(parent);
+      if (parent != null) {
+        parent.addChild(subtree);
+      }
+    }
+    movedNodes.clear();
+    movesOnlyAmongSiblings = true;
   }
 
   /**
