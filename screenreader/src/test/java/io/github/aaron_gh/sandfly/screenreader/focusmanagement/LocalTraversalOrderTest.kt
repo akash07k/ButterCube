@@ -342,10 +342,27 @@ class LocalTraversalOrderTest {
       val list = root.kids[1]
       val moved = list.kids[1]
       if (useBefore) moved.before = list.kids[4] else moved.after = list.kids[4]
-      assertTrue(wholeOrder(root).movesOnlyAmongSiblings())
       val outcome = assertSameAsWholeOrder(root)
-      assertTrue("$outcome", outcome.answered > outcome.fellBack * 4)
+      if (useBefore) {
+        assertFalse(wholeOrder(root).movesOnlyAmongSiblings())
+        assertTrue("$outcome", outcome.notStarted > 0)
+      } else {
+        assertTrue(wholeOrder(root).movesOnlyAmongSiblings())
+        assertTrue("$outcome", outcome.answered > outcome.fellBack * 4)
+      }
     }
+  }
+
+  @Test
+  fun alreadyOrderedAfterLinkWithInterveningContentBuildsTheWholeOrder() {
+    val root = settingsScreen(rows = 6)
+    val list = root.kids[1]
+    val moved = list.kids[4]
+    moved.after = list.kids[1]
+
+    assertFalse(wholeOrder(root).movesOnlyAmongSiblings())
+    val outcome = assertSameAsWholeOrder(root)
+    assertTrue("$outcome", outcome.notStarted > 0)
   }
 
   @Test
@@ -618,26 +635,27 @@ class LocalTraversalOrderTest {
 
   @Test
   fun aNodeReadLaterThatMovesNextToAnEarlierStepThrows() {
-    // The text in the container sets its place after the pivot, so the whole order goes from the
-    // pivot into it. The local order finds the container first, which can't be focused, and reads
-    // the text only then.
+    // The first local search doesn't read the later container. The next search finds a hint
+    // moving its text before the pivot, invalidating the earlier answer.
     val root = Node("root", rect(0, 0, 1000, 2000))
+    val top = Node("top", rect(0, 0, 1000, 100), text = "Top")
     val pivot = Node("pivot", rect(0, 100, 1000, 200), text = "Pivot")
     val container = Node("container", rect(0, 200, 1000, 400))
     val moved = Node("moved", rect(0, 200, 1000, 300), text = "Moved")
     container.add(moved)
-    moved.after = pivot
+    moved.before = pivot
     root.add(
-      Node("top", rect(0, 0, 1000, 100), text = "Top"),
+      top,
       pivot,
       container,
       Node("end", rect(0, 1900, 1000, 2000), text = "End"),
     )
     assertEquals(
       "moved",
-      search(wholeOrder(root), pivot, TraversalStrategy.SEARCH_FOCUS_FORWARD).toString(),
+      search(wholeOrder(root), top, TraversalStrategy.SEARCH_FOCUS_FORWARD).toString(),
     )
-    val local = localOrder(pivot, root)!!
+    val local = localOrder(top, root)!!
+    assertEquals("pivot", search(local, top, TraversalStrategy.SEARCH_FOCUS_FORWARD).toString())
     assertThrows(LocalTraversalOrder.MismatchException::class.java) {
       search(local, pivot, TraversalStrategy.SEARCH_FOCUS_FORWARD)
     }

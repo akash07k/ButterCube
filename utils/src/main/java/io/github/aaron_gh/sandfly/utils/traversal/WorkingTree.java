@@ -61,6 +61,36 @@ public class WorkingTree {
     return children.remove(child);
   }
 
+  void clearChildren() {
+    children.clear();
+  }
+
+  /** Whether this node is visited before {@code other} in the current tree. */
+  boolean isBefore(WorkingTree other) {
+    List<WorkingTree> left = new ArrayList<>();
+    List<WorkingTree> right = new ArrayList<>();
+    for (WorkingTree node = this; node != null; node = node.parent) {
+      left.add(node);
+    }
+    for (WorkingTree node = other; node != null; node = node.parent) {
+      right.add(node);
+    }
+    int i = left.size() - 1;
+    int j = right.size() - 1;
+    while (i >= 0 && j >= 0 && left.get(i) == right.get(j)) {
+      i--;
+      j--;
+    }
+    if (i < 0) {
+      return j >= 0;
+    }
+    if (j < 0 || i + 1 >= left.size()) {
+      return false;
+    }
+    WorkingTree parent = left.get(i + 1);
+    return parent.children.indexOf(left.get(i)) < parent.children.indexOf(right.get(j));
+  }
+
   /** Checks whether subTree is a descendant of this WorkingTree node. */
   public boolean hasDescendant(@Nullable WorkingTree tree) {
 
