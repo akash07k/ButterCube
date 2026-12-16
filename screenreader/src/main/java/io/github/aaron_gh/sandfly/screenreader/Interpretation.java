@@ -554,9 +554,19 @@ public abstract class Interpretation {
   @AutoValue
   public abstract static class WindowChange extends Interpretation {
 
+    public enum MenuTransition {
+      NONE,
+      OPENED,
+      CLOSED
+    }
+
     public abstract boolean forceRestoreFocus();
 
     public abstract @Nullable ScreenState screenState();
+
+    public abstract MenuTransition menuTransition();
+
+    public abstract @Nullable AccessibilityNodeInfoCompat menuOriginFocus();
 
     /**
      * Whether a Back showed the screen before in the same window and left accessibility focus on
@@ -566,14 +576,31 @@ public abstract class Interpretation {
 
     public static WindowChange create(
         boolean forceRestoreFocus, @Nullable ScreenState screenState) {
+      return create(forceRestoreFocus, screenState, MenuTransition.NONE);
+    }
+
+    public static WindowChange create(
+        boolean forceRestoreFocus,
+        @Nullable ScreenState screenState,
+        MenuTransition menuTransition) {
+      return create(forceRestoreFocus, screenState, menuTransition, null);
+    }
+
+    public static WindowChange create(
+        boolean forceRestoreFocus,
+        @Nullable ScreenState screenState,
+        MenuTransition menuTransition,
+        @Nullable AccessibilityNodeInfoCompat menuOriginFocus) {
       return new AutoValue_Interpretation_WindowChange(
-          forceRestoreFocus, screenState, /* focusKeptAfterBack= */ false);
+          forceRestoreFocus, screenState, menuTransition, menuOriginFocus,
+          /* focusKeptAfterBack= */ false);
     }
 
     /** A window change after a Back that left focus on the node focused at the Back. */
     public static WindowChange focusKeptAfterBack(@Nullable ScreenState screenState) {
       return new AutoValue_Interpretation_WindowChange(
-          /* forceRestoreFocus= */ false, screenState, /* focusKeptAfterBack= */ true);
+          /* forceRestoreFocus= */ false, screenState, MenuTransition.NONE,
+          /* menuOriginFocus= */ null, /* focusKeptAfterBack= */ true);
     }
   }
 
