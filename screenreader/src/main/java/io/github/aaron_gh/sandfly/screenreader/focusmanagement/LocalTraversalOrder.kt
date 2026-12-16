@@ -507,6 +507,11 @@ private constructor(
       if (sibling == child || sibling !in children) {
         throw Unsure("traversal order set other than next to a sibling")
       }
+      if ((before != null && children.indexOf(sibling) > children.indexOf(child) + 1) ||
+        (before == null && children.indexOf(child) > children.indexOf(sibling) + 1)
+      ) {
+        throw Unsure("already ordered nodes may have intervening content")
+      }
       if (!moving.add(child) || !moving.add(sibling)) {
         throw Unsure("node in two traversal order moves")
       }
