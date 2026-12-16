@@ -550,7 +550,12 @@ public class FocusActor implements UserInputEventListener {
 
   /** Restore focus with the node cached before context menu or dialog appeared. */
   public boolean restoreFocus(@Nullable EventId eventId) {
-    AccessibilityNodeInfoCompat nodeToRestoreFocus = history.popCachedNodeToRestoreFocus();
+    return restoreNodeToFocus(history.popCachedNodeToRestoreFocus(), eventId);
+  }
+
+  /** Restores a previously focused node after validating that it is still visible. */
+  public boolean restoreNodeToFocus(
+      @Nullable AccessibilityNodeInfoCompat nodeToRestoreFocus, @Nullable EventId eventId) {
     if (nodeToRestoreFocus == null) {
       return false;
     }

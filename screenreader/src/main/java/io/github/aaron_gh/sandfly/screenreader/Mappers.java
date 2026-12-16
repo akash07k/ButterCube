@@ -569,6 +569,18 @@ public final class Mappers {
       return force;
     }
 
+    public Interpretation.WindowChange.MenuTransition menuTransition() {
+      return (interpretation instanceof Interpretation.WindowChange)
+          ? ((Interpretation.WindowChange) interpretation).menuTransition()
+          : Interpretation.WindowChange.MenuTransition.NONE;
+    }
+
+    public @Nullable AccessibilityNodeInfoCompat menuOriginFocus() {
+      return (interpretation instanceof Interpretation.WindowChange)
+          ? ((Interpretation.WindowChange) interpretation).menuOriginFocus()
+          : null;
+    }
+
     public boolean isTv(int depth) {
       boolean tv = FormFactorUtils.isAndroidTv();
       LogDepth.logVar(LOG_TAG, ++depth, "isTv", tv);

@@ -645,6 +645,7 @@ class Actors {
         case RENEW_ENSURE_FOCUS -> focuser.renewEnsureFocus();
         case RESTORE_ON_NEXT_WINDOW -> focuser.overrideNextFocusRestorationForWindowTransition();
         case RESTORE_TO_CACHE -> success &= focuser.restoreFocus(eventId);
+        case RESTORE_MENU_FOCUS -> success &= focuser.restoreNodeToFocus(focus.target(), eventId);
         case CLEAR_CACHED -> success &= focuser.popCachedNodeToRestoreFocus();
         case INITIAL_FOCUS_RESTORE ->
             success &=

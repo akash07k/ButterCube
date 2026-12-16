@@ -55,6 +55,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewGroup.LayoutParams;
 import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityWindowInfo;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -65,6 +67,7 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import io.github.aaron_gh.sandfly.screenreader.ActorState;
 import io.github.aaron_gh.sandfly.screenreader.Feedback;
+import io.github.aaron_gh.sandfly.screenreader.Interpretation.WindowChange.MenuTransition;
 import io.github.aaron_gh.sandfly.screenreader.Pipeline;
 import io.github.aaron_gh.sandfly.screenreader.R;
 import io.github.aaron_gh.sandfly.screenreader.SandFlyService;
@@ -132,6 +135,7 @@ public class ListMenuManager implements WindowEventHandler, AccessibilityEventLi
   private final AccessibilityFocusMonitor accessibilityFocusMonitor;
   private final SandFlyAnalytics analytics;
   private int menuShown;
+  private final MenuWindowFocus menuWindowFocus = new MenuWindowFocus();
   private final ContextMenuItemClickProcessor menuClickProcessor;
   private @Nullable DeferredAction deferredAction;
   private @Nullable A11yAlertDialogWrapper currentDialog;
@@ -293,6 +297,17 @@ public class ListMenuManager implements WindowEventHandler, AccessibilityEventLi
      * The utterances produced by the user navigating the menu will go into the history.
      * Which would break last utterance functionality.
      */
+    AccessibilityWindowInfo activeWindow = AccessibilityServiceCompatUtils.getActiveWidow(service);
+    int originWindow = activeWindow == null ? -1 : activeWindow.getId();
+    AccessibilityNodeInfoCompat originFocus =
+        accessibilityFocusMonitor.getAccessibilityFocus(/* useInputFocusIfEmpty= */ false);
+    if (activeWindow != null
+        && currentDialog != null
+        && (isOwnMenuWindow(activeWindow)
+            || activeWindow.getId() == menuWindowFocus.originWindow())) {
+      originWindow = menuWindowFocus.originWindow();
+      originFocus = menuWindowFocus.originFocus();
+    }
     pipeline.returnFeedback(eventId, Feedback.speech(SAVE_LAST));
     dismissAll();
     pipeline.returnFeedback(eventId, Feedback.focus(CACHE));
@@ -371,6 +386,9 @@ public class ListMenuManager implements WindowEventHandler, AccessibilityEventLi
     }
     if (menuId == CONTEXT) {
       analytics.onGlobalContextMenuOpen(/* isListStyle= */ true);
+    }
+    if (!RadialMenuController.isEnabled(service)) {
+      menuWindowFocus.open(originWindow, originFocus);
     }
     showDialogMenu(contextMenu.getTitle(), getItemsFromMenu(contextMenu), contextMenu, eventId);
     if (menuId == CONTEXT
@@ -491,6 +509,7 @@ public class ListMenuManager implements WindowEventHandler, AccessibilityEventLi
       radialMenu.show(title, menu);
       return;
     }
+    menuWindowFocus.showSubmenu();
 
     // TODO Get displayId by GestureEvent or else, or explicitly choose displayId
     // Support multi-display
@@ -624,6 +643,7 @@ public class ListMenuManager implements WindowEventHandler, AccessibilityEventLi
           menuShown--;
           if (menuShown == 0) {
             currentDialog = null;
+            menuWindowFocus.close();
           }
         });
 
@@ -817,6 +837,27 @@ public class ListMenuManager implements WindowEventHandler, AccessibilityEventLi
 
   public boolean isMenuShowing() {
     return (currentDialog != null && currentDialog.isShowing()) || radialMenu.isShowing();
+  }
+
+  /** Classifies a settled window transition involving a list menu. */
+  public MenuTransition onFocusWindowChanged(AccessibilityWindowInfo window) {
+    return menuWindowFocus.onWindowChanged(
+        window.getId(), currentDialog != null && isOwnMenuWindow(window));
+  }
+
+  /** Returns the node focused before the current list-menu session. */
+  public @Nullable AccessibilityNodeInfoCompat getMenuOriginFocus() {
+    return menuWindowFocus.originFocus();
+  }
+
+  private boolean isOwnMenuWindow(AccessibilityWindowInfo window) {
+    if (window.getType() != AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) {
+      return false;
+    }
+    AccessibilityNodeInfo root = window.getRoot();
+    return root != null
+        && root.getPackageName() != null
+        && service.getPackageName().contentEquals(root.getPackageName());
   }
 
   /**

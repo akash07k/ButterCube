@@ -24,6 +24,7 @@ import static io.github.aaron_gh.sandfly.screenreader.Feedback.Focus.Action.INIT
 import static io.github.aaron_gh.sandfly.screenreader.Feedback.Focus.Action.INITIAL_FOCUS_RESTORE;
 import static io.github.aaron_gh.sandfly.screenreader.Feedback.Focus.Action.LONG_CLICK_NODE;
 import static io.github.aaron_gh.sandfly.screenreader.Feedback.Focus.Action.RESTORE_FOCUS_KEPT_AFTER_BACK;
+import static io.github.aaron_gh.sandfly.screenreader.Feedback.Focus.Action.RESTORE_MENU_FOCUS;
 import static io.github.aaron_gh.sandfly.screenreader.Feedback.Focus.Action.RESTORE_TO_CACHE;
 
 import android.graphics.Rect;
@@ -39,6 +40,7 @@ import io.github.aaron_gh.sandfly.screenreader.Feedback.Focus;
 import io.github.aaron_gh.sandfly.screenreader.Feedback.Focus.Action;
 import io.github.aaron_gh.sandfly.screenreader.Feedback.NodeAction;
 import io.github.aaron_gh.sandfly.screenreader.Feedback.Part;
+import io.github.aaron_gh.sandfly.screenreader.Interpretation.WindowChange.MenuTransition;
 import io.github.aaron_gh.sandfly.screenreader.Mappers;
 import io.github.aaron_gh.sandfly.screenreader.Mappers.Variables;
 import io.github.aaron_gh.sandfly.screenreader.R;
@@ -84,15 +86,33 @@ public class FocusFeedbackMapper {
       return Feedback.create(eventId, toFeedbackPart(INITIAL_FOCUS_FOLLOW_INPUT, screenState));
     }
 
-    // The active window has no valid focus. Clear focus left in another window, so that the next
-    // swipe starts in the active window.
-    if (!FocusProcessorForScreenStateChange.focusesNewWindows()) {
-      return Feedback.create(eventId, toFeedbackPart(CLEAR, screenState));
+    MenuTransition menuTransition = variables.menuTransition();
+    boolean focusNewWindows = FocusProcessorForScreenStateChange.focusesNewWindows();
+    if (!focusNewWindows) {
+      if (menuTransition == MenuTransition.CLOSED) {
+        ArrayList<Part> restoreOrClear = new ArrayList<>();
+        if (variables.menuOriginFocus() != null) {
+          restoreOrClear.add(
+              Feedback.part()
+                  .setFocus(
+                      Feedback.focus(RESTORE_MENU_FOCUS)
+                          .setTarget(variables.menuOriginFocus())
+                          .build())
+                  .build());
+        }
+        restoreOrClear.add(toFeedbackPart(INITIAL_FOCUS_RESTORE, screenState));
+        restoreOrClear.add(toFeedbackPart(CLEAR, screenState));
+        return Feedback.create(eventId, restoreOrClear);
+      }
+      if (menuTransition != MenuTransition.OPENED) {
+        return Feedback.create(eventId, toFeedbackPart(CLEAR, screenState));
+      }
     }
 
     ArrayList<Part> feedbackFailovers = new ArrayList<>();
     // Force restore accessibility-focus.
-    if (variables.forceRestoreFocus(depth)) {
+    if (variables.forceRestoreFocus(depth)
+        && (focusNewWindows || menuTransition != MenuTransition.OPENED)) {
       feedbackFailovers.add(toFeedbackPart(RESTORE_TO_CACHE, screenState));
     }
     // Fail-over to restore accessibility-focus on resurfaced window.
@@ -101,6 +121,9 @@ public class FocusFeedbackMapper {
     feedbackFailovers.add(toFeedbackPart(INITIAL_FOCUS_FOLLOW_INPUT, screenState));
     // Fail-over to accessibility-focus on first non-title content.
     feedbackFailovers.add(toFeedbackPart(INITIAL_FOCUS_FIRST_CONTENT, screenState));
+    if (!focusNewWindows) {
+      feedbackFailovers.add(toFeedbackPart(CLEAR, screenState));
+    }
 
     return Feedback.create(eventId, feedbackFailovers);
   }
