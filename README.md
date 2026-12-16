@@ -205,7 +205,7 @@ Otherwise, set the shortcut again for SandFly.
 
 ## Build SandFly
 
-You need JDK 17 or later, the Android SDK with platform 37, and NDK 27.3.13750724. The Gradle wrapper downloads the right version of Gradle.
+You need JDK 17 or later, the Android SDK with platform 37, and NDK 28.2.13676358. The Gradle wrapper downloads the right version of Gradle.
 
 SandFly Pro is in a private repository, `sandfly-ai`, which a build includes only when it is checked out into `sandfly-ai/`. Builds without it have no SandFly Pro features.
 

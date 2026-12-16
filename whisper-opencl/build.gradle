@@ -8,7 +8,7 @@ apply from: "../shared.gradle"
 // needs the GPU vendor's libOpenCL.so and so is loaded only on phones that use the GPU for Whisper.
 android {
     namespace = "io.github.aaron_gh.sandfly.whisper.opencl"
-    ndkVersion = "27.3.13750724"
+    ndkVersion = "28.2.13676358"
     defaultConfig {
         ndk {
             // Adreno GPUs are in 64-bit ARM phones.

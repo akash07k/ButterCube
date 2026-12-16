@@ -7,7 +7,7 @@ apply from: "../shared.gradle"
 // A memory budget for each script's Lua state, enforced by Lua's allocator.
 android {
     namespace = "io.github.aaron_gh.sandfly.luamemory"
-    ndkVersion = "27.3.13750724"
+    ndkVersion = "28.2.13676358"
     defaultConfig {
         externalNativeBuild {
             cmake {
