@@ -1877,6 +1877,7 @@ public abstract class Feedback {
       MUTE_NEXT_FOCUS,
       RESTORE_ON_NEXT_WINDOW,
       RESTORE_TO_CACHE,
+      RESTORE_MENU_FOCUS,
       CLEAR_CACHED,
       INITIAL_FOCUS_RESTORE,
       // After a Back that left focus on a control both screens show, such as Navigate up.

@@ -26,8 +26,11 @@ import androidx.annotation.VisibleForTesting;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import io.github.aaron_gh.sandfly.screenreader.ActorState;
 import io.github.aaron_gh.sandfly.screenreader.Interpretation;
+import io.github.aaron_gh.sandfly.screenreader.Interpretation.WindowChange.MenuTransition;
 import io.github.aaron_gh.sandfly.screenreader.Pipeline;
+import io.github.aaron_gh.sandfly.screenreader.SandFlyService;
 import io.github.aaron_gh.sandfly.screenreader.TouchInteractionMonitor;
+import io.github.aaron_gh.sandfly.screenreader.contextmenu.ListMenuManager;
 import io.github.aaron_gh.sandfly.screenreader.focusmanagement.interpreter.ScreenState;
 import io.github.aaron_gh.sandfly.screenreader.focusmanagement.record.AccessibilityFocusActionHistory;
 import io.github.aaron_gh.sandfly.screenreader.focusmanagement.record.AccessibilityFocusActionHistory.WindowIdentifier;
@@ -66,8 +69,8 @@ public class FocusProcessorForScreenStateChange {
 
   /**
    * Set from the "Move focus to new windows" setting. When off, a window change places no focus,
-   * including when a Backtalk menu or dialog opens or closes. Focus left in a window that is no
-   * longer active is cleared, so that the next swipe starts in the new window.
+   * except for SandFly's list menus. Focus left in a window that is no longer active is cleared,
+   * so that the next swipe starts in the new window.
    */
   private static volatile boolean focusNewWindows = true;
 
@@ -141,6 +144,15 @@ public class FocusProcessorForScreenStateChange {
         return FocusResult.FAIL_NO_ACTIVE_WINDOW;
       }
 
+      SandFlyService service = SandFlyService.getInstance();
+      ListMenuManager menuManager = service == null ? null : service.getMenuManager();
+      AccessibilityNodeInfoCompat menuOriginFocus =
+          menuManager == null ? null : menuManager.getMenuOriginFocus();
+      MenuTransition menuTransition =
+          menuManager == null
+              ? MenuTransition.NONE
+              : menuManager.onFocusWindowChanged(currentActiveWindow);
+
       WindowIdentifier windowIdentifier =
           WindowIdentifier.create(currentActiveWindow.getId(), screenState);
 
@@ -184,7 +196,11 @@ public class FocusProcessorForScreenStateChange {
       pipeline.input(
           eventId,
           /* event= */ null,
-          Interpretation.WindowChange.create(forceRestoreFocus, screenState));
+          Interpretation.WindowChange.create(
+              forceRestoreFocus,
+              screenState,
+              menuTransition,
+              menuTransition == MenuTransition.CLOSED ? menuOriginFocus : null));
 
       return FocusResult.SUCCESS;
 
