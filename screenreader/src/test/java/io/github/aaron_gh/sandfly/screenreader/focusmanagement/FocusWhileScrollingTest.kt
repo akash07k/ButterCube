@@ -18,6 +18,7 @@ package io.github.aaron_gh.sandfly.screenreader.focusmanagement
 
 import android.graphics.Rect
 import android.os.SystemClock
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import io.github.aaron_gh.sandfly.screenreader.ActorState
@@ -85,6 +86,7 @@ class FocusWhileScrollingTest {
   private lateinit var target: Node
   private var visibleFocus: AccessibilityNodeInfoCompat? = null
   private val feedback = ArrayList<Feedback>()
+  private var acceptFeedback = true
   private val trackClass =
     FocusProcessorForLogicalNavigation::class.java.declaredClasses.single {
       it.simpleName == "ScrollTrack"
@@ -94,6 +96,7 @@ class FocusWhileScrollingTest {
   private var previousDirectTouch = 0L
   private var previousScrollCount = 0
   private var previousScrollEventUptime = 0L
+  private var previousScrollDelta = 0
 
   @Before
   fun setUp() {
@@ -104,6 +107,8 @@ class FocusWhileScrollingTest {
       ReflectionHelpers.getStaticField(FocusProcessorForLogicalNavigation::class.java, "scrollActionCount")
     previousScrollEventUptime =
       ReflectionHelpers.getStaticField(FocusProcessorForLogicalNavigation::class.java, "lastScrollEventUptime")
+    previousScrollDelta =
+      ReflectionHelpers.getStaticField(FocusProcessorForLogicalNavigation::class.java, "scrollDeltaSumY")
     service = Robolectric.buildService(TestService::class.java).get()
     FormFactorUtils.initialize(service)
     val monitor =
@@ -125,8 +130,9 @@ class FocusWhileScrollingTest {
           null,
         )
         .apply {
-          setPipeline(Pipeline.FeedbackReturner { feedback.add(it); true })
+          setPipeline(Pipeline.FeedbackReturner { feedback.add(it); acceptFeedback })
         }
+    TraversalTreeCache.forgetScrolledAway()
     list = Node(1, Rect(0, 384, 1080, 2400))
     target = Node(2, Rect(32, 384, 1038, -684)).apply {
       text = "Post"
@@ -150,6 +156,7 @@ class FocusWhileScrollingTest {
 
   @After
   fun tearDown() {
+    TraversalTreeCache.forgetScrolledAway()
     ReflectionHelpers.setStaticField(
       ScrollEventInterpreter::class.java,
       "lastDirectTouchUptime",
@@ -164,6 +171,11 @@ class FocusWhileScrollingTest {
       FocusProcessorForLogicalNavigation::class.java,
       "lastScrollEventUptime",
       previousScrollEventUptime,
+    )
+    ReflectionHelpers.setStaticField(
+      FocusProcessorForLogicalNavigation::class.java,
+      "scrollDeltaSumY",
+      previousScrollDelta,
     )
   }
 
@@ -183,6 +195,107 @@ class FocusWhileScrollingTest {
   }
 
   private fun scrolls() = feedback.flatMap { it.failovers() }.mapNotNull { it.scroll() }
+
+  private fun prepareScrollAhead(): ScrollAhead {
+    val ahead: ScrollAhead = ReflectionHelpers.getField(processor, "scrollAhead")
+    ReflectionHelpers.setField(ahead, "focused", target)
+    ReflectionHelpers.setField(ahead, "pages", 1)
+    ReflectionHelpers.setField(ahead, "pageList", list)
+    ReflectionHelpers.setField(ahead, "pageItemBounds", Rect(0, 453, 1080, 2354))
+    ReflectionHelpers.setField(ahead, "lastPageUptime", scrollUptime)
+    ReflectionHelpers.setField(ahead, "actionCountAtPage", previousScrollCount)
+    ReflectionHelpers.setField(ahead, "deltaSumAtScroll", previousScrollDelta)
+    ReflectionHelpers.setStaticField(
+      FocusProcessorForLogicalNavigation::class.java,
+      "scrollDeltaSumY",
+      previousScrollDelta + 1743,
+    )
+    val listBounds: Rect = ReflectionHelpers.getField(ahead, "pageListBounds")
+    listBounds.set(0, 384, 1080, 2400)
+    return ahead
+  }
+
+  private fun finishScrollAhead() {
+    val ahead = prepareScrollAhead()
+    ReflectionHelpers.callInstanceMethod<Any?>(ahead, "step")
+  }
+
+  @Test
+  fun scrollAheadMovingFocusedItemOffScreen_bringsItBack() {
+    finishScrollAhead()
+    assertEquals(Feedback.Scroll.Action.ENSURE_ON_SCREEN, scrolls().single().action())
+    assertEquals(target, scrolls().single().nodeToMoveOnScreen())
+  }
+
+  @Test
+  fun scrollAheadDoesNotRestoreFocusAfterItMovesElsewhere() {
+    service.rawFocus = Node(3, Rect(32, 400, 1038, 600)).unwrap()
+    finishScrollAhead()
+    assertTrue(scrolls().isEmpty())
+  }
+
+  @Test
+  fun scrollAheadDoesNotRestoreAfterDirectTouch() {
+    ScrollEventInterpreter.clearNavigationAt(scrollUptime)
+    finishScrollAhead()
+    assertTrue(scrolls().isEmpty())
+  }
+
+  @Test
+  fun touchEventCancelsScrollAheadRecovery() {
+    val ahead = prepareScrollAhead()
+    ScrollAhead.onAccessibilityEvent(
+      AccessibilityEvent.obtain(AccessibilityEvent.TYPE_TOUCH_INTERACTION_START)
+    )
+    ReflectionHelpers.callInstanceMethod<Any?>(ahead, "step")
+    assertTrue(scrolls().isEmpty())
+  }
+
+  @Test
+  fun scrollAheadDoesNotRestoreAfterNewNavigationOrScroll() {
+    ReflectionHelpers.setField(processor, "navigationSerial", 1)
+    finishScrollAhead()
+    ReflectionHelpers.setField(processor, "navigationSerial", 0)
+    ReflectionHelpers.setStaticField(
+      FocusProcessorForLogicalNavigation::class.java,
+      "scrollActionCount",
+      previousScrollCount + 1,
+    )
+    finishScrollAhead()
+    assertTrue(scrolls().isEmpty())
+  }
+
+  @Test
+  fun scrollAheadDoesNotRestoreDetachedItemOrInactiveWindow() {
+    target.available = false
+    finishScrollAhead()
+    target.available = true
+    service.activeRoot = null
+    finishScrollAhead()
+    assertTrue(scrolls().isEmpty())
+  }
+
+  @Test
+  fun rejectedScrollAheadRecoveryKeepsLostItemFallback() {
+    acceptFeedback = false
+    finishScrollAhead()
+    assertEquals(Feedback.Scroll.Action.ENSURE_ON_SCREEN, scrolls().single().action())
+    assertTrue(TraversalTreeCache.continuesAfterScrolledAway(target.windowId))
+  }
+
+  @Test
+  fun scrollAheadDoesNotRestoreItemLosingFocusDuringRefresh() {
+    target.focusedAfterRefresh = false
+    finishScrollAhead()
+    assertTrue(scrolls().isEmpty())
+  }
+
+  @Test
+  fun scrollAheadRestoresFocusedItemWithUpdatedLabel() {
+    target.labelAfterRefresh = "Updated post"
+    finishScrollAhead()
+    assertEquals(target, scrolls().single().nodeToMoveOnScreen())
+  }
 
   @Test
   fun focusedItemScrolledAboveList_isBroughtBack() {
