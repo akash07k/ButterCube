@@ -92,6 +92,9 @@ public final class ScrollAhead {
   /** The scroll action count once the last page started; another scroll since spoils its distance. */
   private int actionCountAtPage;
 
+  /** Navigation in progress when the last page started. */
+  private int navigationSerialAtPage;
+
   ScrollAhead(FocusProcessorForLogicalNavigation navigation) {
     this.navigation = navigation;
     current = this;
@@ -265,10 +268,15 @@ public final class ScrollAhead {
           FocusProcessorForLogicalNavigation.scrollActionCount() != actionCountAtPage);
       scrolledList = null;
     }
-    if (!node.refresh() || (pages > 0 && !node.isVisibleToUser())) {
+    boolean refreshed = node.refresh();
+    if (!refreshed || (pages > 0 && !node.isVisibleToUser())) {
       if (pages > 0) {
         LogUtils.d(TAG, "Stopped scrolling ahead after %d pages: the focused item left.", pages);
         noteScrolledAway(node);
+        if (refreshed && pageList != null) {
+          navigation.showFocusAfterScrollAhead(
+              pageList, node, navigationSerialAtPage, actionCountAtPage, lastPageUptime);
+        }
       }
       focused = null;
       return;
@@ -300,6 +308,7 @@ public final class ScrollAhead {
     }
     deltaSumAtScroll = FocusProcessorForLogicalNavigation.scrollDeltaSumY();
     quietAtPage = isQuiet(now, FocusProcessorForLogicalNavigation.lastScrollEventUptime());
+    navigationSerialAtPage = navigation.navigationSerial();
     if (!navigation.scrollListAhead(plan.list, plan.scrollAction)) {
       focused = null;
       return;
