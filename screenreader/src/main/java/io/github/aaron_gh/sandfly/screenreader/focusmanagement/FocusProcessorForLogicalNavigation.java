@@ -8407,8 +8407,11 @@ public class FocusProcessorForLogicalNavigation {
     }
     int serial = navigationSerial;
     int startDeltaSum = scrollStartDeltaSumY;
+    long scrollUptime = lastAutoScrollUptime;
+    AccessibilityNodeInfoCompat focused = AccessibilityNodeInfoCompat.obtain(target);
     earlyScrollCheckHandler.postDelayed(
-        () -> showWhenListStops(list, target, serial, track, startDeltaSum), SHOW_CHECK_MS);
+        () -> showWhenListStops(list, focused, serial, track, startDeltaSum, scrollUptime),
+        SHOW_CHECK_MS);
     return true;
   }
 
@@ -9296,8 +9299,13 @@ public class FocusProcessorForLogicalNavigation {
       AccessibilityNodeInfoCompat focused,
       int serial,
       ScrollTrack track,
-      int startDeltaSum) {
-    if (serial != navigationSerial) {
+      int startDeltaSum,
+      long scrollUptime) {
+    if (serial != navigationSerial
+        || scrollUptime != lastAutoScrollUptime
+        || scrollActionCount != track.actionCountAtStart
+        || focusMovedElsewhereSince(scrollUptime)
+        || ScrollEventInterpreter.directTouchSince(scrollUptime)) {
       return;
     }
     EventId eventId = track.eventId;
@@ -9305,7 +9313,8 @@ public class FocusProcessorForLogicalNavigation {
     boolean stopped = now - lastScrollEventUptime >= SHOW_QUIET_MS;
     if (!stopped && now - lastAutoScrollUptime < SHOW_MAX_WAIT_MS) {
       earlyScrollCheckHandler.postDelayed(
-          () -> showWhenListStops(list, focused, serial, track, startDeltaSum), SHOW_CHECK_MS);
+          () -> showWhenListStops(list, focused, serial, track, startDeltaSum, scrollUptime),
+          SHOW_CHECK_MS);
       return;
     }
     if (stopped) {
@@ -9319,7 +9328,26 @@ public class FocusProcessorForLogicalNavigation {
     }
     AccessibilityNodeInfoCompat focus =
         accessibilityFocusMonitor.getAccessibilityFocus(/* useInputFocusIfEmpty= */ false);
-    if (focus == null || !focus.equals(focused) || !focus.refresh() || !list.refresh()) {
+    if (focus == null) {
+      // The normal focus lookup excludes an item that the scroll moved fully off screen.
+      AccessibilityNodeInfoCompat rawFocus =
+          AccessibilityNodeInfoUtils.toCompat(
+              service.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY));
+      if (rawFocus == null
+          || !rawFocus.equals(focused)
+          || !rawFocus.isAccessibilityFocused()
+          || !focused.refresh()
+          || !focused.isAccessibilityFocused()
+          || !isInActiveWindow(focused)) {
+        return;
+      }
+      focus = focused;
+    } else if (!focus.equals(focused)
+        || !focus.refresh()
+        || !focus.isAccessibilityFocused()) {
+      return;
+    }
+    if (focus.getWindowId() != list.getWindowId() || !list.refresh()) {
       return;
     }
     Rect focusBounds = new Rect();
@@ -9335,7 +9363,18 @@ public class FocusProcessorForLogicalNavigation {
   /** Whether an item with {@code item} bounds is cut off by an edge of a list with {@code list}. */
   @VisibleForTesting
   static boolean isCutOff(Rect item, Rect list) {
-    if (item.isEmpty() || list.isEmpty() || item.height() >= list.height()) {
+    if (list.isEmpty()) {
+      return false;
+    }
+    if (item.isEmpty()) {
+      // Clipping an off-screen item can leave empty or inverted vertical bounds.
+      return item.left < item.right
+          && item.left < list.right
+          && item.right > list.left
+          && item.bottom <= item.top
+          && (item.bottom <= list.top || item.top >= list.bottom);
+    }
+    if (item.height() >= list.height()) {
       return false;
     }
     return item.top <= list.top || item.bottom >= list.bottom;

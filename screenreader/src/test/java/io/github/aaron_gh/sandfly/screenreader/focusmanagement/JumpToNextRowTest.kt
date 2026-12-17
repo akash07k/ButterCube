@@ -1419,6 +1419,13 @@ class JumpToNextRowTest {
     val list = Rect(0, 200, 1080, 2520)
     assertTrue(FocusProcessorForLogicalNavigation.isCutOff(Rect(0, 2300, 1080, 2520), list))
     assertTrue(FocusProcessorForLogicalNavigation.isCutOff(Rect(0, 200, 1080, 400), list))
+    assertTrue(FocusProcessorForLogicalNavigation.isCutOff(Rect(32, 200, 1038, -684), list))
+    assertTrue(FocusProcessorForLogicalNavigation.isCutOff(Rect(32, 2600, 1038, 2520), list))
+    assertTrue(FocusProcessorForLogicalNavigation.isCutOff(Rect(32, 200, 1038, 200), list))
+    assertTrue(FocusProcessorForLogicalNavigation.isCutOff(Rect(32, 2520, 1038, 2520), list))
+    assertFalse(FocusProcessorForLogicalNavigation.isCutOff(Rect(32, 600, 1038, 600), list))
+    assertFalse(FocusProcessorForLogicalNavigation.isCutOff(Rect(), list))
+    assertFalse(FocusProcessorForLogicalNavigation.isCutOff(Rect(1200, 200, 1300, -684), list))
     assertFalse(FocusProcessorForLogicalNavigation.isCutOff(Rect(0, 600, 1080, 900), list))
     // An item as tall as the list can't be shown whole.
     assertFalse(FocusProcessorForLogicalNavigation.isCutOff(Rect(0, 200, 1080, 2520), list))
