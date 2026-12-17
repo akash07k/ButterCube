@@ -9294,6 +9294,28 @@ public class FocusProcessorForLogicalNavigation {
   private static final long SHOW_QUIET_MS = 150;
   private static final long SHOW_MAX_WAIT_MS = 1000;
 
+  int navigationSerial() {
+    return navigationSerial;
+  }
+
+  void showFocusAfterScrollAhead(
+      AccessibilityNodeInfoCompat list,
+      AccessibilityNodeInfoCompat focused,
+      int serial,
+      int actionCount,
+      long scrollUptime) {
+    if (serial != navigationSerial
+        || scrollActionCount != actionCount
+        || !deferredNavigations.isEmpty()
+        || isSwipeScrollPending()
+        || focusMovedElsewhereSince(scrollUptime)
+        || ScrollEventInterpreter.directTouchSince(scrollUptime)
+        || !isInActiveWindow(focused)) {
+      return;
+    }
+    showFocusedItemIfCutOff(list, focused, EVENT_ID_UNTRACKED);
+  }
+
   private void showWhenListStops(
       AccessibilityNodeInfoCompat list,
       AccessibilityNodeInfoCompat focused,
@@ -9326,6 +9348,11 @@ public class FocusProcessorForLogicalNavigation {
           track.quietAtStart,
           scrollActionCount != track.actionCountAtStart);
     }
+    showFocusedItemIfCutOff(list, focused, eventId);
+  }
+
+  private void showFocusedItemIfCutOff(
+      AccessibilityNodeInfoCompat list, AccessibilityNodeInfoCompat focused, EventId eventId) {
     AccessibilityNodeInfoCompat focus =
         accessibilityFocusMonitor.getAccessibilityFocus(/* useInputFocusIfEmpty= */ false);
     if (focus == null) {
